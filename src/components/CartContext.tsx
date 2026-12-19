@@ -99,7 +99,7 @@ function buildShowSession(screen: ScreenInfo): {
 } {
   const now = new Date();
   const ymd = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-  const showKey = `${ymd}::${screen.theatreSlug}::s${screen.screenNumber}::${screen.showTime}::${screen.movieName}`;
+  const showKey = `${ymd}::${screen.theatreSlug}::s${screen.screenNumber}::${screen.activeShowId ?? ""}::${screen.showTime}::${screen.movieName}`;
   const remainingMinutes =
     screen.intervalInMinutes > 0 ? screen.intervalInMinutes + 120 : 240;
   return {
@@ -167,6 +167,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         if (!isExpired && parsed && typeof parsed.items === "object" && parsed.items) {
           setState({
             items: parsed.items,
+            comboNotes:
+              parsed.comboNotes && typeof parsed.comboNotes === "object"
+                ? parsed.comboNotes
+                : {},
             idempotencyKey:
               typeof parsed.idempotencyKey === "string" &&
               parsed.idempotencyKey.length >= 8

@@ -161,7 +161,7 @@ function AdminShellView({
               type="button"
               onClick={() => setPaletteOpen(true)}
               aria-label="Quick jump"
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border border-white/10 bg-surface/80 px-3.5 text-xs font-semibold text-muted transition-all hover:border-white/20 hover:text-ink active:scale-[0.97] cursor-pointer"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border border-white/10 bg-surface/80 px-3.5 text-xs font-semibold text-muted transition-all hover:border-white/20 hover:text-ink active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring cursor-pointer"
             >
               <RiSearchLine className="size-4 shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline">Quick jump</span>
@@ -174,7 +174,7 @@ function AdminShellView({
               type="button"
               onClick={() => void handleLogout()}
               aria-label="Sign out"
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-surface/80 px-3.5 text-xs font-semibold text-muted transition-all hover:border-white/20 hover:text-ink active:scale-[0.97] cursor-pointer"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-surface/80 px-3.5 text-xs font-semibold text-muted transition-all hover:border-white/20 hover:text-ink active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring cursor-pointer"
             >
               <RiLogoutBoxRLine className="size-4 shrink-0" aria-hidden="true" />
               <span>Sign out</span>

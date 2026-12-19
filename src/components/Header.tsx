@@ -37,13 +37,21 @@ export function Header({
   const [dimMode, setDimMode] = React.useState(false);
 
   React.useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(DIM_STORAGE_KEY) === "1";
-      setDimMode(saved);
-      document.documentElement.toggleAttribute("data-dim", saved);
-    } catch {
-      // Ignore storage errors
-    }
+    const syncDim = () => {
+      try {
+        const saved = window.localStorage.getItem(DIM_STORAGE_KEY) === "1";
+        setDimMode(saved);
+        document.documentElement.toggleAttribute("data-dim", saved);
+      } catch {
+        // Ignore storage errors
+      }
+    };
+    syncDim();
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === DIM_STORAGE_KEY) syncDim();
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
   }, []);
 
   const toggleDimMode = () => {

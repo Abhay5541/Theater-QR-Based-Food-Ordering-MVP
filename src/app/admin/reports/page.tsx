@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import {
   RiCheckDoubleLine,
   RiCheckLine,
@@ -60,6 +61,7 @@ function formatHourLabel(hour24: number): string {
 }
 
 export default function AdminReportsPage() {
+  const router = useRouter();
   const theatreName = useTheatreName();
   const prefersReducedMotion = useReducedMotion();
   const [mounted, setMounted] = React.useState(false);
@@ -78,6 +80,10 @@ export default function AdminReportsPage() {
           ? `/api/orders?since=${lastOrderUpdateRef.current}`
           : "/api/orders";
       const res = await fetch(url, { cache: "no-store" });
+      if (res.status === 401 || res.status === 403) {
+        router.replace("/admin/login");
+        return;
+      }
       if (res.status === 304) {
         return;
       }
@@ -91,9 +97,11 @@ export default function AdminReportsPage() {
           if (Number.isFinite(ts) && ts > maxTs) maxTs = ts;
         }
         lastOrderUpdateRef.current = maxTs;
+      } else {
+        toast.error("Could not load report orders");
       }
     } catch {
-      // Ignore transient poll/network errors; next interval retries
+      toast.error("Network error while loading reports");
     } finally {
       setLoading(false);
     }

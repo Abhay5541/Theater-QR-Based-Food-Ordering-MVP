@@ -269,13 +269,10 @@ export default function AdminQrPage() {
                   ? "Scannable QR code for Lobby and Entrance"
                   : `Scannable QR code for Screen ${screenNumber}`
               }
-              className="mt-4 h-44 w-44 rounded-2xl border-2 border-gold/40 bg-ink p-2.5 shadow-inner [&>svg]:h-full [&>svg]:w-full"
+              className="mt-4 h-44 w-44 rounded-2xl border-2 border-gold/40 bg-white p-2.5 shadow-inner [&>svg]:h-full [&>svg]:w-full"
               dangerouslySetInnerHTML={{ __html: svgMarkup }}
             />
           </div>
-          <p className="mt-3 text-sm font-medium text-muted">
-            Collect at the QR pickup counter
-          </p>
         </section>
       </div>
     </AdminShell>

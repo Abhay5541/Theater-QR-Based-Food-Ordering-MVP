@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import * as Dialog from "@radix-ui/react-dialog";
 import * as Select from "@radix-ui/react-select";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -60,6 +61,7 @@ function getShowStatus(sh: ShowSlot): "live" | "upcoming" | "ended" {
 }
 
 export default function AdminScreensPage() {
+  const router = useRouter();
   const prefersReducedMotion = useReducedMotion();
   const [screens, setScreens] = React.useState<ScreenInfo[]>([]);
   const [shows, setShows] = React.useState<ShowSlot[]>([]);
@@ -94,7 +96,13 @@ export default function AdminScreensPage() {
         fetch("/api/screens", { cache: "no-store" }),
         fetch("/api/settings", { cache: "no-store" }),
       ]);
-      if (screensRes.ok) {
+      if (screensRes.status === 401 || screensRes.status === 403) {
+        router.replace("/admin/login");
+        return;
+      }
+      if (!screensRes.ok) {
+        toast.error("Could not load screens and shows");
+      } else {
         const data = (await screensRes.json()) as {
           screens: ScreenInfo[];
           shows?: ShowSlot[];
@@ -116,7 +124,7 @@ export default function AdminScreensPage() {
         }
       }
     } catch {
-      // Ignore transient poll/network errors; next interval retries
+      toast.error("Network error while loading screens");
     } finally {
       setLoading(false);
     }

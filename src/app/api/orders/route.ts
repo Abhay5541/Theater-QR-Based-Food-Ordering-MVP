@@ -12,26 +12,34 @@ export async function GET(request: Request) {
   const auth = await requireRole(request, ["staff", "admin"]);
   if ("error" in auth) return auth.error;
 
-  const { searchParams } = new URL(request.url);
-  const sinceParam = searchParams.get("since");
-  const sinceMs = sinceParam ? Number.parseInt(sinceParam, 10) : NaN;
-  if (Number.isFinite(sinceMs) && sinceMs > 0) {
-    const latestMs = await getOrdersLastUpdatedMs();
-    if (latestMs > 0 && latestMs <= sinceMs) {
-      return new NextResponse(null, {
-        status: 304,
-        headers: { "Cache-Control": "no-store" },
-      });
+  try {
+    const { searchParams } = new URL(request.url);
+    const sinceParam = searchParams.get("since");
+    const sinceMs = sinceParam ? Number.parseInt(sinceParam, 10) : NaN;
+    if (Number.isFinite(sinceMs) && sinceMs > 0 && sinceMs <= Date.now() + 5_000) {
+      const latestMs = await getOrdersLastUpdatedMs();
+      if (latestMs > 0 && latestMs <= sinceMs) {
+        return new NextResponse(null, {
+          status: 304,
+          headers: { "Cache-Control": "no-store" },
+        });
+      }
     }
-  }
 
-  const scope = searchParams.get("scope");
-  const orders =
-    scope === "active" ? await listActiveStaffOrders() : await listOrders();
-  return NextResponse.json(
-    { orders },
-    { headers: { "Cache-Control": "no-store" } }
-  );
+    const scope = searchParams.get("scope");
+    const orders =
+      scope === "active" ? await listActiveStaffOrders() : await listOrders();
+    return NextResponse.json(
+      { orders },
+      { headers: { "Cache-Control": "no-store" } }
+    );
+  } catch (err) {
+    console.error("[api/orders] Failed to load orders:", err);
+    return NextResponse.json(
+      { error: "Could not load orders." },
+      { status: 500 }
+    );
+  }
 }
 
 export async function POST(request: Request) {
@@ -62,7 +70,12 @@ export async function POST(request: Request) {
     );
   }
   try {
-    const result = await createOrder(body);
+    const headerKey = request.headers.get("idempotency-key")?.trim();
+    const payload =
+      headerKey && (!body || typeof body !== "object" || !("idempotencyKey" in body) || !body.idempotencyKey)
+        ? { ...(body && typeof body === "object" ? body : {}), idempotencyKey: headerKey }
+        : body;
+    const result = await createOrder(payload as Parameters<typeof createOrder>[0]);
 
     if (!result.ok) {
       const status =

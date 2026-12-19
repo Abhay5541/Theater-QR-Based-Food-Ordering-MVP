@@ -21,8 +21,11 @@ export function getDb(): PostgresJsDatabase<typeof schema> {
 
   if (!globalForDb.__pgClient) {
     // prepare: false is required for Supavisor Transaction Pooler (port 6543).
+    const isLocalDb =
+      url.includes("localhost") || url.includes("127.0.0.1");
     globalForDb.__pgClient = postgres(url, {
       prepare: false,
+      ssl: url.includes("sslmode=") ? undefined : isLocalDb ? false : "require",
       max: 5,
       idle_timeout: 10,
       connect_timeout: 10,

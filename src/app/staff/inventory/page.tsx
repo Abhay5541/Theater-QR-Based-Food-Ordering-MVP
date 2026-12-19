@@ -33,8 +33,10 @@ export default function StaffInventoryPage() {
   const settleTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const pinnedRef = React.useRef<string | null>(null);
   React.useEffect(() => {
-    pinnedRef.current = pinnedItemId;
-  }, [pinnedItemId]);
+    return () => {
+      if (settleTimerRef.current) clearTimeout(settleTimerRef.current);
+    };
+  }, []);
   const [activeCategory, setActiveCategory] = React.useState<
     "all" | MenuCategory
   >("all");
@@ -49,7 +51,7 @@ export default function StaffInventoryPage() {
         fetch("/api/menu/stock", { cache: "no-store" }),
         fetch("/api/settings", { cache: "no-store" }),
       ]);
-      if (res.status === 401) {
+      if (res.status === 401 || res.status === 403) {
         router.replace("/staff/login");
         return;
       }
@@ -120,9 +122,11 @@ export default function StaffInventoryPage() {
 
   const updateQty = async (itemId: string, nextQty: number) => {
     const clamped = Math.max(0, nextQty);
+    pinnedRef.current = itemId;
     setPinnedItemId(itemId);
     if (settleTimerRef.current) clearTimeout(settleTimerRef.current);
     settleTimerRef.current = setTimeout(() => {
+      pinnedRef.current = null;
       setPinnedItemId(null);
     }, 1200);
 
@@ -143,6 +147,10 @@ export default function StaffInventoryPage() {
           stockQty: clamped,
         }),
       });
+      if (res.status === 401 || res.status === 403) {
+        router.replace("/staff/login");
+        return;
+      }
       if (!res.ok) {
         if (settleTimerRef.current) clearTimeout(settleTimerRef.current);
         pinnedRef.current = null;
@@ -160,12 +168,16 @@ export default function StaffInventoryPage() {
   };
 
   const adjustQty = async (itemId: string, delta: number) => {
+    pinnedRef.current = itemId;
     setPinnedItemId(itemId);
     if (settleTimerRef.current) clearTimeout(settleTimerRef.current);
     settleTimerRef.current = setTimeout(() => {
+      pinnedRef.current = null;
       setPinnedItemId(null);
     }, 1200);
 
+    const currentItem = items.find((m) => m.id === itemId);
+    const optimisticNext = currentItem ? Math.max(0, currentItem.stockQty + delta) : 1;
     setItems((curr) =>
       curr.map((m) => {
         if (m.id !== itemId) return m;
@@ -179,10 +191,14 @@ export default function StaffInventoryPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           itemId,
-          inStock: true,
+          inStock: optimisticNext > 0,
           stockDelta: delta,
         }),
       });
+      if (res.status === 401 || res.status === 403) {
+        router.replace("/staff/login");
+        return;
+      }
       if (res.ok) {
         const data = (await res.json()) as { item?: MenuItem };
         if (data.item) {

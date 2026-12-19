@@ -792,7 +792,7 @@ export function MenuClient({ menu }: { menu: MenuResponse }) {
                     setActiveTab(cat);
                   }}
                   className={[
-                    "relative shrink-0 snap-start rounded-full px-4 py-2 text-sm font-semibold cursor-pointer transition-colors",
+                    "relative min-h-[44px] shrink-0 snap-start rounded-full px-4 py-2 text-sm font-semibold cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold",
                     active ? "text-bg" : "text-muted hover:text-ink",
                   ].join(" ")}
                 >
@@ -836,7 +836,7 @@ export function MenuClient({ menu }: { menu: MenuResponse }) {
                   aria-pressed={active}
                   onClick={() => setDietFilter(opt.id)}
                   className={[
-                    "relative inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold cursor-pointer transition-colors",
+                    "relative inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold",
                     active ? "text-ink" : "text-muted hover:text-ink",
                   ].join(" ")}
                 >
@@ -903,13 +903,17 @@ export function MenuClient({ menu }: { menu: MenuResponse }) {
           {filteredItems.length === 0 ? (
             <div className="col-span-full flex flex-col items-center justify-center rounded-[18px] border border-line bg-surface px-4 py-8 text-center">
               <p className="text-sm font-semibold text-ink">
-                No {dietFilter === "veg" ? "veg" : "non-veg"} items in this
-                section
+                {dietFilter === "all"
+                  ? "No items available in this section"
+                  : `No ${dietFilter === "veg" ? "veg" : "non-veg"} items in this section`}
               </p>
               <button
                 type="button"
-                onClick={() => setDietFilter("all")}
-                className="mt-3 min-h-[44px] rounded-full border border-line bg-surface-elevated px-4 text-xs font-semibold text-gold cursor-pointer"
+                onClick={() => {
+                  setDietFilter("all");
+                  if (dietFilter === "all") setActiveTab("all");
+                }}
+                className="mt-3 min-h-[44px] rounded-full border border-line bg-surface-elevated px-4 text-xs font-semibold text-gold cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
               >
                 Show all items
               </button>

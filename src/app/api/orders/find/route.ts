@@ -23,9 +23,17 @@ export async function GET(request: Request) {
     );
   }
 
-  const orders = await findOrdersByPhone(phone);
-  return NextResponse.json(
-    { orders },
-    { headers: { "Cache-Control": "no-store" } }
-  );
+  try {
+    const orders = await findOrdersByPhone(phone);
+    return NextResponse.json(
+      { orders },
+      { headers: { "Cache-Control": "no-store" } }
+    );
+  } catch (err) {
+    console.error("[api/orders/find] Lookup failed:", err);
+    return NextResponse.json(
+      { error: "Could not search orders." },
+      { status: 500 }
+    );
+  }
 }

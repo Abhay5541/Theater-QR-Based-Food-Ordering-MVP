@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import * as AlertDialog from "@radix-ui/react-alert-dialog";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { formatRupees, type Order } from "@/lib/types";
@@ -11,14 +12,20 @@ import { toast } from "@/components/base/toast/toast";
 import { subscribeToTables } from "@/lib/realtime";
 
 export default function AdminUncollectedPage() {
+  const router = useRouter();
   const prefersReducedMotion = useReducedMotion();
   const [orders, setOrders] = React.useState<Order[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [refundTarget, setRefundTarget] = React.useState<Order | null>(null);
+  const [rejectingId, setRejectingId] = React.useState<string | null>(null);
 
   const loadRefunds = React.useCallback(async () => {
     try {
       const res = await fetch("/api/orders", { cache: "no-store" });
+      if (res.status === 401 || res.status === 403) {
+        router.replace("/admin/login");
+        return;
+      }
       if (res.ok) {
         const data = (await res.json()) as { orders: Order[] };
         setOrders(
@@ -62,6 +69,10 @@ export default function AdminUncollectedPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: "refunded" }),
       });
+      if (res.status === 401 || res.status === 403) {
+        router.replace("/admin/login");
+        return;
+      }
       if (res.ok) {
         setOrders((curr) => curr.filter((o) => o.id !== target.id));
         toast.success(`Refund issued for ${target.token}`);
@@ -75,12 +86,18 @@ export default function AdminUncollectedPage() {
   };
 
   const handleRejectRefund = async (order: Order) => {
+    if (rejectingId === order.id) return;
+    setRejectingId(order.id);
     try {
       const res = await fetch(`/api/orders/${encodeURIComponent(order.id)}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ refundRequested: false }),
       });
+      if (res.status === 401 || res.status === 403) {
+        router.replace("/admin/login");
+        return;
+      }
       if (res.ok) {
         setOrders((curr) => curr.filter((o) => o.id !== order.id));
         toast.success(`Dismissed refund request for ${order.token}`);
@@ -90,6 +107,8 @@ export default function AdminUncollectedPage() {
       }
     } catch {
       toast.error("Network error while updating refund request");
+    } finally {
+      setRejectingId(null);
     }
   };
 

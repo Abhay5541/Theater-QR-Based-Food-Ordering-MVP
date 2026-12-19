@@ -185,6 +185,14 @@ export function PayClient({ order }: { order: Order }) {
     };
   }, [pathname, order.id, order.createdAt, order.expiresAt, totalHoldSeconds]);
 
+  React.useEffect(() => {
+    return () => {
+      if (audioCtxRef.current && audioCtxRef.current.state !== "closed") {
+        void audioCtxRef.current.close().catch(() => undefined);
+      }
+    };
+  }, []);
+
   const mm = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
   const ss = String(secondsLeft % 60).padStart(2, "0");
   const progress = totalHoldSeconds > 0 ? secondsLeft / totalHoldSeconds : 0;

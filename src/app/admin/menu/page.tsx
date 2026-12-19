@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import * as Dialog from "@radix-ui/react-dialog";
 import * as Select from "@radix-ui/react-select";
 import {
@@ -38,6 +39,7 @@ const CATEGORY_DEFAULT_ICON: Record<string, MenuItemIcon> = {
 };
 
 export default function AdminMenuPage() {
+  const router = useRouter();
   const prefersReducedMotion = useReducedMotion();
   const [items, setItems] = React.useState<MenuItem[]>([]);
   const [categories, setCategories] = React.useState<MenuCategoryDef[]>(
@@ -87,6 +89,10 @@ export default function AdminMenuPage() {
         fetch("/api/menu/stock", { cache: "no-store" }),
         fetch("/api/settings", { cache: "no-store" }),
       ]);
+      if (stockRes.status === 401 || stockRes.status === 403) {
+        router.replace("/admin/login");
+        return;
+      }
       if (stockRes.ok) {
         const data = (await stockRes.json()) as { items: MenuItem[] };
         setItems(data.items ?? []);

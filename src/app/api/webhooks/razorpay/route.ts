@@ -23,6 +23,7 @@ export async function POST(request: Request) {
           id?: string;
           order_id?: string;
           amount?: number;
+          currency?: string;
           notes?: { orderId?: string };
         };
       };
@@ -40,8 +41,8 @@ export async function POST(request: Request) {
     const rzpOrderId = payment?.order_id;
     const rzpPaymentId = payment?.id;
     const orderId =
-      payment?.notes?.orderId ??
-      (rzpOrderId ? await findOrderIdByRazorpayOrderId(rzpOrderId) : null);
+      (rzpOrderId ? await findOrderIdByRazorpayOrderId(rzpOrderId) : null) ??
+      payment?.notes?.orderId;
 
     if (!orderId || !rzpOrderId) {
       return NextResponse.json({ ok: true, ignored: true });
@@ -50,16 +51,28 @@ export async function POST(request: Request) {
     if (event.event === "payment.captured" || event.event === "order.paid") {
       if (rzpPaymentId) {
         const meta = await getOrderPaymentMeta(orderId);
-        if (
-          meta &&
-          typeof payment?.amount === "number" &&
-          payment.amount !== meta.totalPaise
-        ) {
+        if (!meta) {
+          return NextResponse.json({ ok: true, ignored: true });
+        }
+        if (meta.razorpayOrderId && meta.razorpayOrderId !== rzpOrderId) {
           console.warn(
-            `[razorpay/webhook] Amount mismatch for ${orderId}: expected ${meta.totalPaise}, got ${payment.amount}`
+            `[razorpay/webhook] Order ID mismatch for ${orderId}: expected ${meta.razorpayOrderId}, got ${rzpOrderId}`
           );
           return NextResponse.json(
-            { error: "Captured amount mismatch" },
+            { error: "Order ID mismatch" },
+            { status: 400 }
+          );
+        }
+        if (
+          typeof payment?.amount !== "number" ||
+          payment.amount !== meta.totalPaise ||
+          (payment?.currency && payment.currency !== "INR")
+        ) {
+          console.warn(
+            `[razorpay/webhook] Amount/currency mismatch for ${orderId}: expected ${meta.totalPaise} INR, got ${payment?.amount} ${payment?.currency}`
+          );
+          return NextResponse.json(
+            { error: "Captured amount or currency mismatch" },
             { status: 400 }
           );
         }

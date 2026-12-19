@@ -33,6 +33,7 @@ export function CartClient({ menu }: { menu: MenuResponse }) {
   const {
     items: cart,
     comboNotes,
+    hydrated,
     idempotencyKey,
     customerDetails,
     setCustomerDetails,
@@ -154,14 +155,33 @@ export function CartClient({ menu }: { menu: MenuResponse }) {
     [menuItems, cart]
   );
 
+  // Drop orphaned/archived itemIds that no longer exist in the live menu
+  React.useEffect(() => {
+    if (!hydrated || menuItems.length === 0) return;
+    const validIds = new Set(menuItems.map((m) => m.id));
+    for (const id of Object.keys(cart)) {
+      if ((cart[id] ?? 0) > 0 && !validIds.has(id)) {
+        removeItem(id);
+      }
+    }
+  }, [hydrated, menuItems, cart, removeItem]);
+
+  const hasSoldOutInCart = React.useMemo(
+    () =>
+      selectedItems.some(
+        (item) => !item.inStock || soldOutIds.includes(item.id)
+      ),
+    [selectedItems, soldOutIds]
+  );
+
   // Display-only preview; authoritative subtotal, tax & total are computed on server in createOrder()
   const previewSubtotalPaise = React.useMemo(
     () =>
-      selectedItems.reduce(
-        (sum, item) => sum + (cart[item.id] ?? 0) * item.pricePaise,
-        0
-      ),
-    [selectedItems, cart]
+      selectedItems.reduce((sum, item) => {
+        if (!item.inStock || soldOutIds.includes(item.id)) return sum;
+        return sum + (cart[item.id] ?? 0) * item.pricePaise;
+      }, 0),
+    [selectedItems, cart, soldOutIds]
   );
   const previewTaxPaise = Math.round(previewSubtotalPaise * taxRate);
   const previewPlatformFeePaise =
@@ -212,6 +232,17 @@ export function CartClient({ menu }: { menu: MenuResponse }) {
 
   const handleCheckout = async () => {
     if (submitting || selectedItems.length === 0) return;
+
+    if (!isCartSeatValid || !isCartPhoneValid) {
+      validateField("seat");
+      validateField("phone");
+      setErrorMessage(
+        !isCartSeatValid
+          ? "Enter your seat number (e.g. J-12)."
+          : "Enter a valid 10-digit mobile number."
+      );
+      return;
+    }
 
     setSubmitting(true);
     setErrorMessage(null);
@@ -716,11 +747,11 @@ export function CartClient({ menu }: { menu: MenuResponse }) {
       </main>
 
       {selectedItems.length > 0 && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 w-full px-4 pb-4">
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 w-full px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <div className="glass-chrome pointer-events-auto mx-auto w-full max-w-5xl rounded-[20px] border border-white/10 p-2.5 shadow-[0_16px_36px_-12px_rgba(0,0,0,0.75)]">
             <Button
               fullWidth
-              disabled={submitting || soldOutIds.length > 0}
+              disabled={submitting || hasSoldOutInCart}
               onClick={handleCheckout}
             >
               {submitting ? (

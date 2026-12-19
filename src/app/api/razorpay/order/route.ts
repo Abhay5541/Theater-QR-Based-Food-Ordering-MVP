@@ -28,13 +28,18 @@ export async function POST(request: Request) {
     );
   }
 
+  let body: unknown;
   try {
-    const body = await request.json();
-    const parsed = RequestSchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json({ error: "Invalid orderId" }, { status: 400 });
-    }
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+  const parsed = RequestSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid orderId" }, { status: 400 });
+  }
 
+  try {
     const meta = await getOrderPaymentMeta(parsed.data.orderId);
     if (!meta) {
       return NextResponse.json({ error: "Order not found" }, { status: 404 });
@@ -47,12 +52,15 @@ export async function POST(request: Request) {
     }
 
     if (meta.razorpayOrderId) {
-      return NextResponse.json({
-        keyId: getRazorpayPublicKey(),
-        razorpayOrderId: meta.razorpayOrderId,
-        amountPaise: meta.totalPaise,
-        currency: "INR",
-      });
+      return NextResponse.json(
+        {
+          keyId: getRazorpayPublicKey(),
+          razorpayOrderId: meta.razorpayOrderId,
+          amountPaise: meta.totalPaise,
+          currency: "INR",
+        },
+        { headers: { "Cache-Control": "no-store" } }
+      );
     }
 
     const rzpOrder = await createRazorpayOrder({
@@ -66,12 +74,15 @@ export async function POST(request: Request) {
       rzpOrder.id
     );
 
-    return NextResponse.json({
-      keyId: getRazorpayPublicKey(),
-      razorpayOrderId: finalRazorpayOrderId,
-      amountPaise: meta.totalPaise,
-      currency: "INR",
-    });
+    return NextResponse.json(
+      {
+        keyId: getRazorpayPublicKey(),
+        razorpayOrderId: finalRazorpayOrderId,
+        amountPaise: meta.totalPaise,
+        currency: "INR",
+      },
+      { headers: { "Cache-Control": "no-store" } }
+    );
   } catch (err) {
     console.error("Razorpay create order error:", err);
     return NextResponse.json(

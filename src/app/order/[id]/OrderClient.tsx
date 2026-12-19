@@ -128,10 +128,8 @@ export function OrderClient({ initialOrder }: { initialOrder: Order }) {
         clearTimeout(timeoutId);
       }
 
-      if (!cancelled) {
-        const intervalMs =
-          typeof document !== "undefined" && document.hidden ? 10000 : 2500;
-        timerId = setTimeout(poll, intervalMs);
+      if (!cancelled && (typeof document === "undefined" || !document.hidden)) {
+        timerId = setTimeout(poll, 2500);
       }
     };
 
@@ -148,15 +146,21 @@ export function OrderClient({ initialOrder }: { initialOrder: Order }) {
         void poll();
       }
     };
+    const onOnline = () => {
+      clearTimeout(timerId);
+      void poll();
+    };
 
     timerId = setTimeout(poll, 2500);
     document.addEventListener("visibilitychange", onVisibilityChange);
+    window.addEventListener("online", onOnline);
 
     return () => {
       cancelled = true;
       unsubscribeRealtime();
       clearTimeout(timerId);
       document.removeEventListener("visibilitychange", onVisibilityChange);
+      window.removeEventListener("online", onOnline);
     };
   }, [order.id, order.status]);
 
@@ -168,9 +172,9 @@ export function OrderClient({ initialOrder }: { initialOrder: Order }) {
           <div className="grid h-20 w-20 place-items-center rounded-full bg-ok/20 text-4xl font-light text-ok">
             ✓
           </div>
-          <h1 className="font-display mt-6 text-3xl font-bold tracking-wide">
+          <h2 className="font-display mt-6 text-3xl font-bold tracking-wide">
             ORDER REFUNDED
-          </h1>
+          </h2>
           <p className="mt-3 max-w-md text-sm leading-relaxed text-muted">
             Order {order.token} was cancelled. {formatRupees(order.totalPaise)}{" "}
             goes back to your UPI account in 3–5 working days.

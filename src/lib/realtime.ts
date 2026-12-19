@@ -97,7 +97,7 @@ export function subscribeToSingleOrder(
   if (!client || !orderId) return () => {};
 
   const channel = client
-    .channel(`order-track-${orderId}`)
+    .channel(`order-track-${orderId}-${Math.random().toString(36).slice(2, 8)}`)
     .on(
       "postgres_changes",
       {

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   RiAlertFill,
@@ -89,6 +89,7 @@ function renderAlertIcon(icon: AlertGroup["icon"], severity: AlertGroup["severit
 
 export function AdminNotifications() {
   const pathname = usePathname();
+  const router = useRouter();
   const isDashboard = pathname === "/admin/dashboard";
   const prefersReducedMotion = useReducedMotion();
   const [open, setOpen] = React.useState(false);
@@ -128,6 +129,15 @@ export function AdminNotifications() {
         fetch("/api/screens", { cache: "no-store" }),
         fetch("/api/settings", { cache: "no-store" }),
       ]);
+      if (
+        stockRes.status === 401 ||
+        stockRes.status === 403 ||
+        screensRes.status === 401 ||
+        screensRes.status === 403
+      ) {
+        router.replace("/admin/login");
+        return;
+      }
       if (stockRes.ok) {
         const d = (await stockRes.json()) as { items?: MenuItem[] };
         setItems(d.items ?? []);

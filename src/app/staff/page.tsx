@@ -23,6 +23,7 @@ import {
 } from "motion/react";
 import {
   formatRupees,
+  THEATRE_CONFIG,
   type Order,
   type OrderStatus,
   type ScreenInfo,
@@ -74,6 +75,7 @@ export default function StaffBoardPage() {
   const soundEnabledRef = React.useRef(false);
   const audioCtxRef = React.useRef<AudioContext | null>(null);
   const inFlightMutationsRef = React.useRef(0);
+  const mutatingOrderIdsRef = React.useRef<Set<string>>(new Set());
   const inFlightFetchRef = React.useRef(false);
   const consecutiveErrorsRef = React.useRef(0);
 
@@ -226,7 +228,7 @@ export default function StaffBoardPage() {
           cache: "no-store",
           signal: controller.signal,
         });
-        if (ordersRes.status === 401) {
+        if (ordersRes.status === 401 || ordersRes.status === 403) {
           router.replace("/staff/login");
           return "unauthorized" as const;
         }
@@ -295,7 +297,7 @@ export default function StaffBoardPage() {
           cache: "no-store",
           signal: controller.signal,
         });
-        if (screensRes.status === 401) {
+        if (screensRes.status === 401 || screensRes.status === 403) {
           router.replace("/staff/login");
           return "unauthorized" as const;
         }
@@ -312,6 +314,13 @@ export default function StaffBoardPage() {
         screensPromise,
       ]);
       if (ordersStatus === "unauthorized" || screensStatus === "unauthorized") {
+        return;
+      }
+      if (ordersStatus === "error" || screensStatus === "error") {
+        consecutiveErrorsRef.current += 1;
+        if (consecutiveErrorsRef.current >= 2 || (typeof navigator !== "undefined" && !navigator.onLine)) {
+          setError("Connection issue. Retrying...");
+        }
         return;
       }
       setLastSynced(
@@ -359,6 +368,10 @@ export default function StaffBoardPage() {
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("online", onOnline);
       window.removeEventListener("offline", onOffline);
+      if (audioCtxRef.current) {
+        void audioCtxRef.current.close().catch(() => {});
+        audioCtxRef.current = null;
+      }
     };
   }, [fetchAll, playOrderChime]);
 
@@ -366,6 +379,8 @@ export default function StaffBoardPage() {
     orderId: string,
     nextStatus: OrderStatus
   ): Promise<boolean> => {
+    if (mutatingOrderIdsRef.current.has(orderId)) return false;
+    mutatingOrderIdsRef.current.add(orderId);
     const previous = orders;
     inFlightMutationsRef.current += 1;
     setOrders((curr) =>
@@ -393,11 +408,14 @@ export default function StaffBoardPage() {
       setError("Network error. Reverted.");
       return false;
     } finally {
+      mutatingOrderIdsRef.current.delete(orderId);
       inFlightMutationsRef.current = Math.max(0, inFlightMutationsRef.current - 1);
     }
   };
 
   const handleRequestRefund = async (orderId: string) => {
+    if (mutatingOrderIdsRef.current.has(orderId)) return;
+    mutatingOrderIdsRef.current.add(orderId);
     const previous = orders;
     inFlightMutationsRef.current += 1;
     setOrders((curr) =>
@@ -412,6 +430,10 @@ export default function StaffBoardPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ refundRequested: true }),
       });
+      if (res.status === 401 || res.status === 403) {
+        router.replace("/staff/login");
+        return;
+      }
       if (!res.ok) {
         setOrders(previous);
         setError("Could not send refund request. Reverted.");
@@ -424,6 +446,7 @@ export default function StaffBoardPage() {
       setError("Network error. Reverted.");
       toast.error("Network error while sending request");
     } finally {
+      mutatingOrderIdsRef.current.delete(orderId);
       inFlightMutationsRef.current = Math.max(0, inFlightMutationsRef.current - 1);
     }
   };
@@ -564,6 +587,10 @@ export default function StaffBoardPage() {
           }),
         }
       );
+      if (res.status === 401 || res.status === 403) {
+        router.replace("/staff/login");
+        return;
+      }
       if (res.ok) {
         const data = (await res.json()) as { order: Order };
         setOrders((curr) =>
@@ -879,9 +906,10 @@ export default function StaffBoardPage() {
               <button
                 key={s.screenNumber}
                 type="button"
+                aria-pressed={isActive}
                 onClick={() => setScreenFilter(s.screenNumber)}
                 className={[
-                  "relative shrink-0 snap-start min-h-[36px] rounded-full px-4 text-xs font-semibold cursor-pointer transition-colors",
+                  "relative shrink-0 snap-start min-h-[44px] rounded-full px-4 text-xs font-semibold cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold",
                   isActive ? "text-bg" : "text-muted hover:text-ink",
                 ].join(" ")}
               >
@@ -1600,8 +1628,37 @@ export default function StaffBoardPage() {
 
       {/* Hidden 80mm thermal bill print root */}
       <div className="thermal-bill-print-root hidden print:block">
-        {printOrder && theatreSettings && (
-          <PrintableBill order={printOrder} settings={theatreSettings} />
+        {printOrder && (
+          <PrintableBill
+            order={printOrder}
+            settings={
+              theatreSettings ?? {
+                slug: THEATRE_CONFIG.slug,
+                name: THEATRE_CONFIG.name,
+                ownerName: "",
+                theatreAddress: "",
+                tagline: THEATRE_CONFIG.tagline,
+                gstNumber: "",
+                fssaiNumber: "",
+                taxRate: THEATRE_CONFIG.taxRate,
+                platformFeeRate: 0.02,
+                supportPhone: "",
+                ebillFooterNote: "",
+                openBeforeShowMinutes: 10,
+                cutoffBeforeIntervalMinutes: 15,
+                paymentHoldMinutes: 5,
+                lowStockThreshold: 5,
+                pauseAllOrdering: false,
+                screenCount: 4,
+                screenTokenPrefixes: {},
+                pickupCounterLabel: "Main Snack Counter",
+                tokenPrefix: "A",
+                uncollectedHoldWindow: "15 mins",
+                staffPin: "",
+                menuCategories: [],
+              }
+            }
+          />
         )}
       </div>
     </div>

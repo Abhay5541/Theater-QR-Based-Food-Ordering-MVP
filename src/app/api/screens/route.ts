@@ -51,11 +51,19 @@ const UpdateScreenSchema = z.object({
 export async function GET(request: Request) {
   const auth = await requireRole(request, ["staff", "admin"]);
   if ("error" in auth) return auth.error;
-  const [screens, shows] = await Promise.all([listScreens(), listShows()]);
-  return NextResponse.json(
-    { screens, shows },
-    { headers: { "Cache-Control": "no-store" } }
-  );
+  try {
+    const [screens, shows] = await Promise.all([listScreens(), listShows()]);
+    return NextResponse.json(
+      { screens, shows },
+      { headers: { "Cache-Control": "no-store" } }
+    );
+  } catch (err) {
+    console.error("[api/screens] Failed to load screens:", err);
+    return NextResponse.json(
+      { error: "Could not load screens." },
+      { status: 500 }
+    );
+  }
 }
 
 export async function POST(request: Request) {
@@ -147,15 +155,23 @@ export async function PATCH(request: Request) {
 export async function DELETE(request: Request) {
   const auth = await requireRole(request, ["admin"]);
   if ("error" in auth) return auth.error;
-  const url = new URL(request.url);
-  const showId = url.searchParams.get("showId");
-  if (!showId) {
-    return NextResponse.json({ error: "Missing showId" }, { status: 400 });
+  try {
+    const url = new URL(request.url);
+    const showId = url.searchParams.get("showId");
+    if (!showId) {
+      return NextResponse.json({ error: "Missing showId" }, { status: 400 });
+    }
+    const res = await deleteShow(showId);
+    if (!res.ok) {
+      return NextResponse.json({ error: res.error }, { status: res.status });
+    }
+    const [screens, shows] = await Promise.all([listScreens(), listShows()]);
+    return NextResponse.json({ screens, shows });
+  } catch (err) {
+    console.error("[api/screens] Failed to delete show:", err);
+    return NextResponse.json(
+      { error: "Could not delete show." },
+      { status: 500 }
+    );
   }
-  const res = await deleteShow(showId);
-  if (!res.ok) {
-    return NextResponse.json({ error: res.error }, { status: res.status });
-  }
-  const [screens, shows] = await Promise.all([listScreens(), listShows()]);
-  return NextResponse.json({ screens, shows });
 }

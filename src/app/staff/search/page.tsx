@@ -34,16 +34,18 @@ export default function StaffSearchPage() {
   const loadOrders = React.useCallback(async () => {
     try {
       const res = await fetch("/api/orders", { cache: "no-store" });
-      if (res.status === 401) {
+      if (res.status === 401 || res.status === 403) {
         router.replace("/staff/login");
         return;
       }
       if (res.ok) {
         const data = (await res.json()) as { orders: Order[] };
         setOrders(data.orders ?? []);
+      } else {
+        toast.error("Could not load orders");
       }
     } catch {
-      // Ignore transient network errors
+      toast.error("Network error while loading orders");
     } finally {
       setLoading(false);
     }
@@ -107,6 +109,10 @@ export default function StaffSearchPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: "collected" }),
       });
+      if (res.status === 401 || res.status === 403) {
+        router.replace("/staff/login");
+        return;
+      }
       if (res.ok) {
         const data = (await res.json()) as { order: Order };
         setOrders((curr) =>

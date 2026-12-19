@@ -71,9 +71,9 @@ class SoldOutRollbackError extends Error {
 }
 
 class DomainRejectionError extends Error {
-  code: "INVALID_QR" | "ORDERING_CLOSED" | "PAYMENT_PENDING";
+  code: "INVALID_QR" | "ORDERING_CLOSED" | "PAYMENT_PENDING" | "PAYMENT_FAILED";
   constructor(
-    code: "INVALID_QR" | "ORDERING_CLOSED" | "PAYMENT_PENDING",
+    code: "INVALID_QR" | "ORDERING_CLOSED" | "PAYMENT_PENDING" | "PAYMENT_FAILED",
     message: string
   ) {
     super(message);
@@ -515,17 +515,8 @@ async function appendAudit(
 let lastExpireCheckMs = 0;
 const EXPIRE_THROTTLE_MS = 15_000;
 
-async function expireStalePendingOrders(
-  db: DbExecutor,
-  force = false
-): Promise<void> {
-  const nowMs = Date.now();
-  if (!force && nowMs - lastExpireCheckMs < EXPIRE_THROTTLE_MS) {
-    return;
-  }
-  lastExpireCheckMs = nowMs;
-  const now = new Date(nowMs);
-  const expiredRows = await db
+async function runExpirePendingInTx(tx: DbExecutor, now: Date): Promise<void> {
+  const expiredRows = await tx
     .update(orders)
     .set({ status: "cancelled", updatedAt: now })
     .where(and(eq(orders.status, "pending_payment"), lt(orders.expiresAt, now)))
@@ -534,21 +525,50 @@ async function expireStalePendingOrders(
   if (expiredRows.length === 0) return;
 
   const expiredIds = expiredRows.map((r) => r.id);
-  const lines = await db
+  const lines = await tx
     .select()
     .from(orderItems)
     .where(inArray(orderItems.orderId, expiredIds));
 
+  const restockByItem = new Map<string, number>();
   for (const line of lines) {
-    await db
+    restockByItem.set(
+      line.itemId,
+      (restockByItem.get(line.itemId) ?? 0) + line.quantity
+    );
+  }
+
+  for (const [itemId, qty] of restockByItem.entries()) {
+    await tx
       .update(menuItems)
       .set({
-        stockQty: sql`${menuItems.stockQty} + ${line.quantity}`,
+        stockQty: sql`${menuItems.stockQty} + ${qty}`,
         inStock: true,
         updatedAt: now,
       })
-      .where(eq(menuItems.id, line.itemId));
+      .where(eq(menuItems.id, itemId));
   }
+}
+
+async function expireStalePendingOrders(
+  db: DbExecutor,
+  force = false
+): Promise<void> {
+  const nowMs = Date.now();
+  if (!force && nowMs - lastExpireCheckMs < EXPIRE_THROTTLE_MS) {
+    return;
+  }
+  const now = new Date(nowMs);
+  if (force) {
+    await runExpirePendingInTx(db, now);
+    lastExpireCheckMs = nowMs;
+    return;
+  }
+  lastExpireCheckMs = nowMs;
+  const rootDb = getDb();
+  await rootDb.transaction(async (tx) => {
+    await runExpirePendingInTx(tx as unknown as DbExecutor, now);
+  });
 }
 
 async function loadSettingsRow(db: DbExecutor) {
@@ -565,7 +585,7 @@ export async function getMenu(
 ): Promise<DataResult<MenuResponse>> {
   await ensureSeeded();
   const db = getDb();
-  await expireStalePendingOrders(db);
+  await expireStalePendingOrders(db, true);
 
   const cfg = await loadSettingsRow(db);
   if (theatreSlug !== cfg.slug) {
@@ -680,6 +700,10 @@ export async function createOrder(
 
   try {
     const createdOrder = await db.transaction(async (tx) => {
+      // Serialize concurrent requests sharing the same idempotencyKey before any stock deduction.
+      await tx.execute(
+        sql`SELECT pg_advisory_xact_lock(hashtext(${`idem:${input.idempotencyKey}`}))`
+      );
       await expireStalePendingOrders(tx as unknown as DbExecutor, true);
 
       const cfg = await loadSettingsRow(tx as unknown as DbExecutor);
@@ -709,7 +733,27 @@ export async function createOrder(
             [existingRow],
             cfg
           );
-          return hydrated[0];
+          const existingOrder = hydrated[0];
+          const requestedMap = new Map<string, number>();
+          for (const it of input.items) {
+            requestedMap.set(it.itemId, (requestedMap.get(it.itemId) ?? 0) + it.quantity);
+          }
+          const existingMap = new Map<string, number>();
+          for (const it of existingOrder.items) {
+            existingMap.set(it.itemId, (existingMap.get(it.itemId) ?? 0) + it.quantity);
+          }
+          const sameItems =
+            requestedMap.size === existingMap.size &&
+            Array.from(requestedMap.entries()).every(
+              ([id, qty]) => existingMap.get(id) === qty
+            );
+          if (existingOrder.screenNumber !== input.screenNumber || !sameItems) {
+            throw new DomainRejectionError(
+              "PAYMENT_FAILED",
+              "Idempotency key was already used for a different cart."
+            );
+          }
+          return existingOrder;
         }
       }
 
@@ -760,8 +804,26 @@ export async function createOrder(
       const unavailableIds: string[] = [];
       const lineItems: OrderLineItem[] = [];
 
-      // Sort by itemId to guarantee consistent row-lock ordering and avoid 40P01 deadlocks.
-      const sortedItems = [...input.items].sort((a, b) =>
+      // Merge duplicate itemId entries (same variant) and sort by itemId to avoid deadlocks.
+      const mergedMap = new Map<
+        string,
+        { itemId: string; quantity: number; variant?: string }
+      >();
+      for (const req of input.items) {
+        const cleanVar = req.variant?.trim() || "";
+        const mapKey = `${req.itemId}::${cleanVar}`;
+        const existing = mergedMap.get(mapKey);
+        if (existing) {
+          existing.quantity = Math.min(20, existing.quantity + req.quantity);
+        } else {
+          mergedMap.set(mapKey, {
+            itemId: req.itemId,
+            quantity: req.quantity,
+            variant: req.variant,
+          });
+        }
+      }
+      const sortedItems = Array.from(mergedMap.values()).sort((a, b) =>
         a.itemId.localeCompare(b.itemId)
       );
       for (const requested of sortedItems) {
@@ -775,6 +837,7 @@ export async function createOrder(
           .where(
             and(
               eq(menuItems.id, requested.itemId),
+              eq(menuItems.archived, false),
               eq(menuItems.inStock, true),
               gte(menuItems.stockQty, requested.quantity)
             )
@@ -1167,13 +1230,18 @@ export async function updateOrderStatus(
         ? now
         : null);
 
+    const canEditContact =
+      existing.status !== "cancelled" && existing.status !== "refunded";
     const nextSeat =
+      canEditContact &&
       typeof contactPatch?.seatNumber === "string" &&
       contactPatch.seatNumber.trim()
         ? contactPatch.seatNumber.trim().toUpperCase()
         : existing.seatNumber;
     const nextPhone =
-      typeof contactPatch?.phone === "string" && contactPatch.phone.trim()
+      canEditContact &&
+      typeof contactPatch?.phone === "string" &&
+      contactPatch.phone.trim()
         ? contactPatch.phone.trim()
         : existing.phone;
 
@@ -1250,15 +1318,17 @@ export async function getOrdersLastUpdatedMs(): Promise<number> {
 export async function getOwnerLastUpdatedMs(): Promise<number> {
   await ensureSeeded();
   const db = getDb();
-  const [[ordRow], [scrRow], [cfgRow]] = await Promise.all([
+  const [[ordRow], [scrRow], [cfgRow], [menuRow]] = await Promise.all([
     db.select({ latest: max(orders.updatedAt) }).from(orders),
     db.select({ latest: max(screens.updatedAt) }).from(screens),
     db.select({ latest: max(settings.updatedAt) }).from(settings),
+    db.select({ latest: max(menuItems.updatedAt) }).from(menuItems),
   ]);
   return Math.max(
     ordRow?.latest ? ordRow.latest.getTime() : 0,
     scrRow?.latest ? scrRow.latest.getTime() : 0,
-    cfgRow?.latest ? cfgRow.latest.getTime() : 0
+    cfgRow?.latest ? cfgRow.latest.getTime() : 0,
+    menuRow?.latest ? menuRow.latest.getTime() : 0
   );
 }
 
@@ -1284,7 +1354,7 @@ export async function setMenuItemStock(
   const [existing] = await db
     .select()
     .from(menuItems)
-    .where(eq(menuItems.id, itemId));
+    .where(and(eq(menuItems.id, itemId), eq(menuItems.archived, false)));
   if (!existing) return null;
 
   let updated: typeof menuItems.$inferSelect;
@@ -1407,7 +1477,7 @@ export async function updateMenuItem(
   const [existing] = await db
     .select()
     .from(menuItems)
-    .where(eq(menuItems.id, itemId));
+    .where(and(eq(menuItems.id, itemId), eq(menuItems.archived, false)));
   if (!existing) return null;
 
   const nextQty =
@@ -1699,7 +1769,11 @@ export async function addShow(input: {
       s.endTime
     );
     if (!existingSpan) return false;
-    return startMs < existingSpan.endMs && endMs > existingSpan.startMs;
+    return (
+      (startMs < existingSpan.endMs && endMs > existingSpan.startMs) ||
+      (startMs < existingSpan.endMs - DAY_MS && endMs > existingSpan.startMs - DAY_MS) ||
+      (startMs < existingSpan.endMs + DAY_MS && endMs > existingSpan.startMs + DAY_MS)
+    );
   });
   if (overlaps) {
     return {
@@ -1722,6 +1796,11 @@ export async function addShow(input: {
       paused: false,
     })
     .returning();
+
+  await db
+    .update(screens)
+    .set({ updatedAt: new Date() })
+    .where(eq(screens.screenNumber, inserted.screenNumber));
 
   await appendAudit(db, "admin", "show_added", "show", id, null, {
     screenNumber: inserted.screenNumber,
@@ -1802,7 +1881,11 @@ export async function updateShow(
         s.endTime
       );
       if (!otherSpan) return false;
-      return span.startMs < otherSpan.endMs && span.endMs > otherSpan.startMs;
+      return (
+        (span.startMs < otherSpan.endMs && span.endMs > otherSpan.startMs) ||
+        (span.startMs < otherSpan.endMs - DAY_MS && span.endMs > otherSpan.startMs - DAY_MS) ||
+        (span.startMs < otherSpan.endMs + DAY_MS && span.endMs > otherSpan.startMs + DAY_MS)
+      );
     });
     if (overlaps) {
       return {
@@ -1829,6 +1912,11 @@ export async function updateShow(
     })
     .where(eq(shows.id, showId))
     .returning();
+
+  await db
+    .update(screens)
+    .set({ updatedAt: new Date() })
+    .where(eq(screens.screenNumber, updated.screenNumber));
 
   await appendAudit(db, "admin", "show_updated", "show", showId, null, {
     screenNumber: updated.screenNumber,
@@ -1866,8 +1954,12 @@ export async function deleteShow(
   const [deleted] = await db
     .delete(shows)
     .where(eq(shows.id, showId))
-    .returning({ id: shows.id });
+    .returning({ id: shows.id, screenNumber: shows.screenNumber });
   if (!deleted) return { ok: false, status: 404, error: "Show not found" };
+  await db
+    .update(screens)
+    .set({ updatedAt: new Date() })
+    .where(eq(screens.screenNumber, deleted.screenNumber));
   await appendAudit(db, "admin", "show_deleted", "show", showId, null, null);
   return { ok: true };
 }
@@ -2056,7 +2148,7 @@ export async function getOrderPaymentMeta(orderId: string): Promise<{
 } | null> {
   await ensureSeeded();
   const db = getDb();
-  await expireStalePendingOrders(db);
+  await expireStalePendingOrders(db, true);
   const [row] = await db
     .select({
       id: orders.id,
@@ -2120,6 +2212,9 @@ export async function confirmRazorpayPayment(
       .where(eq(orders.id, orderId))
       .for("update");
     if (!existing) return null;
+    if (existing.razorpayOrderId && existing.razorpayOrderId !== razorpayOrderId) {
+      throw new Error("Razorpay order ID mismatch.");
+    }
 
     if (existing.status === "cancelled") {
       // Payment arrived after 5-min hold expired; record payment & flag for Admin refund

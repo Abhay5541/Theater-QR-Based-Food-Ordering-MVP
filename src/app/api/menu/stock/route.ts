@@ -69,8 +69,16 @@ const EditItemSchema = z.object({
 export async function GET(request: Request) {
   const auth = await requireRole(request, ["staff", "admin"]);
   if ("error" in auth) return auth.error;
-  const items = await listAllMenuItems();
-  return NextResponse.json({ items }, { headers: { "Cache-Control": "no-store" } });
+  try {
+    const items = await listAllMenuItems();
+    return NextResponse.json({ items }, { headers: { "Cache-Control": "no-store" } });
+  } catch (err) {
+    console.error("[api/menu/stock] Failed to list menu:", err);
+    return NextResponse.json(
+      { error: "Could not load menu items." },
+      { status: 500 }
+    );
+  }
 }
 
 export async function PATCH(request: Request) {

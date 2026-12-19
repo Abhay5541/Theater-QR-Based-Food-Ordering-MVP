@@ -31,7 +31,7 @@ export async function GET(request: Request) {
   const sinceMs = sinceParam ? Number.parseInt(sinceParam, 10) : NaN;
 
   try {
-    if (Number.isFinite(sinceMs) && sinceMs > 0) {
+    if (Number.isFinite(sinceMs) && sinceMs > 0 && sinceMs <= Date.now() + 5_000) {
       const latestMs = await getOwnerLastUpdatedMs();
       if (latestMs > 0 && latestMs <= sinceMs) {
         return new NextResponse(null, {

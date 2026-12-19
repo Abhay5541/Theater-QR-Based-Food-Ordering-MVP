@@ -21,7 +21,7 @@ const UpdateSettingsSchema = z.object({
   pauseAllOrdering: z.boolean().optional(),
   screenCount: z.number().int().min(1).max(20).optional(),
   screenTokenPrefixes: z
-    .record(z.string(), z.string().trim().min(1).max(3))
+    .record(z.string().regex(/^[1-9]\d*$/), z.string().trim().min(1).max(3))
     .optional(),
   pickupCounterLabel: z.string().optional(),
   tokenPrefix: z.string().min(1).max(3).optional(),
@@ -40,16 +40,24 @@ const UpdateSettingsSchema = z.object({
 });
 
 export async function GET(request: Request) {
-  const [settings, session] = await Promise.all([
-    getSettings(),
-    getSessionFromRequest(request),
-  ]);
-  const payload =
-    session?.role === "admin" ? settings : { ...settings, staffPin: "" };
-  return NextResponse.json(
-    { settings: payload },
-    { headers: { "Cache-Control": "no-store" } }
-  );
+  try {
+    const [settings, session] = await Promise.all([
+      getSettings(),
+      getSessionFromRequest(request),
+    ]);
+    const payload =
+      session?.role === "admin" ? settings : { ...settings, staffPin: "" };
+    return NextResponse.json(
+      { settings: payload },
+      { headers: { "Cache-Control": "no-store" } }
+    );
+  } catch (err) {
+    console.error("[api/settings] Failed to load settings:", err);
+    return NextResponse.json(
+      { error: "Could not load settings." },
+      { status: 500 }
+    );
+  }
 }
 
 export async function PATCH(request: Request) {

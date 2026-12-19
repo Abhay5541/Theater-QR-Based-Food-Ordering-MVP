@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import * as Dialog from "@radix-ui/react-dialog";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { Order, TheatreSettings } from "@/lib/types";
@@ -49,6 +50,7 @@ const SAMPLE_PREVIEW_ORDER: Order = {
 };
 
 export default function AdminSettingsPage() {
+  const router = useRouter();
   const prefersReducedMotion = useReducedMotion();
   const [settings, setSettings] = React.useState<TheatreSettings | null>(null);
   const [taxPct, setTaxPct] = React.useState("5");
@@ -133,6 +135,10 @@ export default function AdminSettingsPage() {
           staffPin: settings.staffPin,
         }),
       });
+      if (res.status === 401 || res.status === 403) {
+        router.replace("/admin/login");
+        return;
+      }
       const data = (await res.json()) as {
         settings?: TheatreSettings;
         error?: string;
@@ -152,6 +158,10 @@ export default function AdminSettingsPage() {
       setSaved(true);
       toast.success("Settings saved");
       setTimeout(() => setSaved(false), 2500);
+    } catch {
+      const msg = "Network error while saving settings.";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }
@@ -560,7 +570,7 @@ export default function AdminSettingsPage() {
               <label className="block text-sm">
                 Kitchen staff 4-digit PIN
                 <input
-                  type="text"
+                  type="password"
                   inputMode="numeric"
                   pattern="[0-9]{4}"
                   maxLength={4}

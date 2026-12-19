@@ -18,9 +18,11 @@ function PaymentPendingContent() {
   const [order, setOrder] = React.useState<Order | null>(null);
   const [checking, setChecking] = React.useState(false);
   const lastUpdatedMsRef = React.useRef<number>(0);
+  const inFlightRef = React.useRef(false);
 
   const checkStatus = React.useCallback(async () => {
-    if (!orderId) return;
+    if (!orderId || inFlightRef.current) return;
+    inFlightRef.current = true;
     setChecking(true);
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 8000);
@@ -69,6 +71,7 @@ function PaymentPendingContent() {
       // Retry cleanly on next poll
     } finally {
       clearTimeout(timeoutId);
+      inFlightRef.current = false;
       setChecking(false);
     }
   }, [orderId, router]);
