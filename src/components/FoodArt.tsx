@@ -38,14 +38,17 @@ export function FoodArt({
       aria-hidden="true"
       className={`relative block overflow-hidden rounded-[12px] ${className}`}
     >
-      {showCustom ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+      {showCustom && imageUrl ? (
+        <Image
           src={imageUrl}
           alt=""
+          fill
           loading="lazy"
+          quality={75}
+          sizes="(max-width: 640px) 180px, 240px"
+          unoptimized={imageUrl.startsWith("data:")}
           onError={() => setCustomFailed(true)}
-          className="h-full w-full object-cover"
+          className="object-cover"
         />
       ) : (
         <Image
