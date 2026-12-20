@@ -36,13 +36,14 @@ async function PayLoader({
 
 function PaySkeleton() {
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col bg-bg p-5 text-ink">
-      <div className="h-11 w-36 animate-pulse rounded-xl bg-surface" />
-      <div className="mx-auto mt-8 h-20 w-44 animate-pulse rounded-2xl bg-surface" />
-      <div className="mt-8 grid grid-cols-3 gap-2">
-        {[1, 2, 3].map((n) => (
-          <div key={n} className="h-28 animate-pulse rounded-2xl bg-surface" />
-        ))}
+    <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col bg-bg text-ink">
+      <div className="px-4 pt-3">
+        <div className="h-[68px] animate-pulse rounded-3xl border border-white/10 bg-surface/80" />
+      </div>
+      <div className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-4 px-4 py-6">
+        <div className="mx-auto h-9 w-56 animate-pulse rounded-full bg-surface" />
+        <div className="h-72 w-full animate-pulse rounded-3xl border border-line bg-surface" />
+        <div className="h-[52px] w-full animate-pulse rounded-[14px] bg-surface" />
       </div>
     </div>
   );

@@ -201,20 +201,50 @@ export default function AdminSettingsPage() {
         )}
 
         {!settings && loading ? (
-          <div role="status" aria-busy="true" aria-label="Loading settings" className="grid gap-6 lg:grid-cols-2">
-            {[1, 2, 3, 4].map((n) => (
-              <div
-                key={n}
-                className="space-y-3.5 rounded-3xl border border-border-button-default bg-background-secondary-default p-5"
-              >
+          <div role="status" aria-busy="true" aria-label="Loading settings" className="grid gap-6 lg:grid-cols-2 lg:items-start">
+            <div className="space-y-6">
+              <div className="space-y-3.5 rounded-3xl border border-border-button-default bg-background-secondary-default p-5">
                 <Skeleton shape="text" className="h-6 w-40" />
+                <Skeleton shape="rect" className="h-11 w-full" />
+                <Skeleton shape="rect" className="h-11 w-full" />
                 <Skeleton shape="rect" className="h-11 w-full" />
                 <div className="grid grid-cols-2 gap-3">
                   <Skeleton shape="rect" className="h-11 w-full" />
                   <Skeleton shape="rect" className="h-11 w-full" />
                 </div>
+                <Skeleton shape="rect" className="h-11 w-full" />
               </div>
-            ))}
+              <div className="space-y-3.5 rounded-3xl border border-border-button-default bg-background-secondary-default p-5">
+                <Skeleton shape="text" className="h-6 w-48" />
+                <div className="grid grid-cols-2 gap-3">
+                  <Skeleton shape="rect" className="h-11 w-full" />
+                  <Skeleton shape="rect" className="h-11 w-full" />
+                </div>
+                <Skeleton shape="rect" className="h-11 w-full" />
+                <Skeleton shape="rect" className="h-14 w-full rounded-xl" />
+              </div>
+            </div>
+            <div className="space-y-6">
+              <div className="space-y-3 rounded-3xl border border-border-button-default bg-background-secondary-default p-5">
+                <Skeleton shape="text" className="h-6 w-48" />
+                <Skeleton shape="rect" className="h-[440px] w-full rounded-xl" />
+              </div>
+              <div className="space-y-3.5 rounded-3xl border border-border-button-default bg-background-secondary-default p-5">
+                <Skeleton shape="text" className="h-6 w-32" />
+                <Skeleton shape="rect" className="h-11 w-full" />
+              </div>
+            </div>
+            <div className="space-y-4 rounded-3xl border border-border-button-default bg-background-secondary-default p-5 lg:col-span-2">
+              <div className="flex items-center justify-between">
+                <Skeleton shape="text" className="h-6 w-52" />
+                <Skeleton shape="rect" className="h-11 w-40 rounded-full" />
+              </div>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+                {[1, 2, 3, 4].map((n) => (
+                  <Skeleton key={n} shape="rect" className="h-14 w-full rounded-xl" />
+                ))}
+              </div>
+            </div>
           </div>
         ) : !settings ? (
           <div className="flex flex-col items-start gap-3 rounded-3xl border border-border-button-default bg-background-secondary-default p-5 text-sm text-muted">
@@ -470,101 +500,6 @@ export default function AdminSettingsPage() {
               </div>
             </section>
 
-            {/* 3. Screens & Token Prefixes */}
-            <section className="space-y-3.5 rounded-3xl border border-border-button-default bg-background-secondary-default p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h2 className="font-display text-xl font-bold text-gold">
-                    Screens &amp; Token Prefixes
-                  </h2>
-                  <p className="text-xs text-muted">
-                    Adjust total auditoriums and assign a token letter per
-                    screen.
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    aria-label="Decrease number of screens"
-                    disabled={settings.screenCount <= 1}
-                    onClick={() =>
-                      setSettings({
-                        ...settings,
-                        screenCount: Math.max(1, settings.screenCount - 1),
-                      })
-                    }
-                    className="grid h-10 w-10 place-items-center rounded-full border border-line bg-bg text-lg font-bold text-ink transition-transform active:scale-[0.94] disabled:opacity-35 cursor-pointer"
-                  >
-                    −
-                  </button>
-                  <span className="min-w-[80px] text-center text-sm font-bold tabular-nums text-ink">
-                    {settings.screenCount}{" "}
-                    {settings.screenCount === 1 ? "screen" : "screens"}
-                  </span>
-                  <button
-                    type="button"
-                    aria-label="Increase number of screens"
-                    disabled={settings.screenCount >= 20}
-                    onClick={() => {
-                      const nextCount = Math.min(20, settings.screenCount + 1);
-                      const nextPrefixes = { ...settings.screenTokenPrefixes };
-                      if (!nextPrefixes[nextCount]) {
-                        nextPrefixes[nextCount] =
-                          nextCount <= 26
-                            ? String.fromCharCode(64 + nextCount)
-                            : `S${nextCount}`;
-                      }
-                      setSettings({
-                        ...settings,
-                        screenCount: nextCount,
-                        screenTokenPrefixes: nextPrefixes,
-                      });
-                    }}
-                    className="grid h-10 w-10 place-items-center rounded-full bg-gold text-lg font-bold text-bg transition-transform active:scale-[0.94] disabled:opacity-35 cursor-pointer"
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                {Array.from(
-                  { length: settings.screenCount },
-                  (_, idx) => idx + 1
-                ).map((screenNum) => {
-                  const fallback =
-                    screenNum <= 26
-                      ? String.fromCharCode(64 + screenNum)
-                      : `S${screenNum}`;
-                  const val =
-                    settings.screenTokenPrefixes?.[screenNum] ?? fallback;
-                  return (
-                    <label
-                      key={screenNum}
-                      className="flex items-center justify-between gap-2 rounded-xl bg-bg/60 px-3 py-2 text-xs font-semibold text-ink"
-                    >
-                      <span>Screen {screenNum}</span>
-                      <input
-                        maxLength={3}
-                        aria-label={`Screen ${screenNum} token prefix`}
-                        value={val}
-                        onChange={(e) =>
-                          setSettings({
-                            ...settings,
-                            screenTokenPrefixes: {
-                              ...settings.screenTokenPrefixes,
-                              [screenNum]: e.target.value.toUpperCase(),
-                            },
-                          })
-                        }
-                        className="h-8 w-14 rounded-lg border border-line bg-surface px-2 text-center text-sm font-bold uppercase text-gold outline-none focus:border-gold"
-                      />
-                    </label>
-                  );
-                })}
-              </div>
-            </section>
-
             {/* 4. Staff & Security */}
             <section className="space-y-3.5 rounded-3xl border border-border-button-default bg-background-secondary-default p-5">
               <h2 className="font-display text-xl font-bold text-gold">
@@ -593,6 +528,101 @@ export default function AdminSettingsPage() {
               </p>
             </section>
             </div>
+
+            {/* 3. Screens & Token Prefixes */}
+            <section className="space-y-4 rounded-3xl border border-border-button-default bg-background-secondary-default p-5 lg:col-span-2">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h2 className="font-display text-xl font-bold text-gold">
+                    Screens &amp; Token Prefixes
+                  </h2>
+                  <p className="text-xs text-muted">
+                    Adjust total auditoriums and assign a token letter per
+                    screen.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    aria-label="Decrease number of screens"
+                    disabled={settings.screenCount <= 1}
+                    onClick={() =>
+                      setSettings({
+                        ...settings,
+                        screenCount: Math.max(1, settings.screenCount - 1),
+                      })
+                    }
+                    className="grid h-11 w-11 place-items-center rounded-full border border-line bg-bg text-lg font-bold text-ink transition-transform active:scale-[0.94] disabled:opacity-35 cursor-pointer"
+                  >
+                    −
+                  </button>
+                  <span className="min-w-[84px] text-center text-sm font-bold tabular-nums text-ink">
+                    {settings.screenCount}{" "}
+                    {settings.screenCount === 1 ? "screen" : "screens"}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Increase number of screens"
+                    disabled={settings.screenCount >= 20}
+                    onClick={() => {
+                      const nextCount = Math.min(20, settings.screenCount + 1);
+                      const nextPrefixes = { ...settings.screenTokenPrefixes };
+                      if (!nextPrefixes[nextCount]) {
+                        nextPrefixes[nextCount] =
+                          nextCount <= 26
+                            ? String.fromCharCode(64 + nextCount)
+                            : `S${nextCount}`;
+                      }
+                      setSettings({
+                        ...settings,
+                        screenCount: nextCount,
+                        screenTokenPrefixes: nextPrefixes,
+                      });
+                    }}
+                    className="grid h-11 w-11 place-items-center rounded-full bg-gold text-lg font-bold text-bg transition-transform active:scale-[0.94] disabled:opacity-35 cursor-pointer"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+                {Array.from(
+                  { length: settings.screenCount },
+                  (_, idx) => idx + 1
+                ).map((screenNum) => {
+                  const fallback =
+                    screenNum <= 26
+                      ? String.fromCharCode(64 + screenNum)
+                      : `S${screenNum}`;
+                  const val =
+                    settings.screenTokenPrefixes?.[screenNum] ?? fallback;
+                  return (
+                    <label
+                      key={screenNum}
+                      className="flex items-center justify-between gap-2 rounded-xl bg-bg/60 px-3.5 py-2.5 text-xs font-semibold text-ink"
+                    >
+                      <span>Screen {screenNum}</span>
+                      <input
+                        maxLength={3}
+                        aria-label={`Screen ${screenNum} token prefix`}
+                        value={val}
+                        onChange={(e) =>
+                          setSettings({
+                            ...settings,
+                            screenTokenPrefixes: {
+                              ...settings.screenTokenPrefixes,
+                              [screenNum]: e.target.value.toUpperCase(),
+                            },
+                          })
+                        }
+                        className="h-9 w-14 rounded-lg border border-line bg-surface px-2 text-center text-sm font-bold uppercase text-gold outline-none focus:border-gold"
+                      />
+                    </label>
+                  );
+                })}
+              </div>
+            </section>
 
             {/* 5. Launch Hygiene */}
             <section className="space-y-3 rounded-2xl border border-danger/35 bg-danger/5 p-5 lg:col-span-2">

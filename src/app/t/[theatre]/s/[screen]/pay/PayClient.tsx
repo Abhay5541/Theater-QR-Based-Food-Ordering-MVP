@@ -291,7 +291,7 @@ export function PayClient({ order }: { order: Order }) {
               } catch {
                 // Ignore storage write errors
               }
-              router.push(getErrorRoute("PAYMENT_PENDING", order.id));
+              router.replace(getErrorRoute("PAYMENT_PENDING", order.id));
               return;
             }
 
@@ -304,21 +304,21 @@ export function PayClient({ order }: { order: Order }) {
             hapticSuccess();
             void playPaymentSuccessChime();
             clearCart();
-            router.push(`/order/${encodeURIComponent(order.id)}`);
+            router.replace(`/order/${encodeURIComponent(order.id)}`);
           } catch {
             try {
               window.localStorage.setItem("theatre_snacks_pending_clear_v1", order.id);
             } catch {
               // Ignore storage write errors
             }
-            router.push(getErrorRoute("PAYMENT_PENDING", order.id));
+            router.replace(getErrorRoute("PAYMENT_PENDING", order.id));
           }
         },
       });
 
       rzp.on("payment.failed", () => {
         setPaying(false);
-        router.push(getErrorRoute("PAYMENT_FAILED", order.id));
+        router.replace(getErrorRoute("PAYMENT_FAILED", order.id));
       });
 
       rzp.open();

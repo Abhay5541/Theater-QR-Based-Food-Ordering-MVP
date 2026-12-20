@@ -101,7 +101,7 @@ export function LobbyScreenPicker({
                     dragConstraints={{ top: 0, bottom: 0 }}
                     dragElastic={{ top: 0.05, bottom: 0.45 }}
                     onDragEnd={handleDragEnd}
-                    className="rounded-t-[26px] border border-line border-t-white/15 bg-surface/95 p-5 pb-7 backdrop-blur-xl shadow-[0_-18px_50px_-12px_rgba(0,0,0,0.9)] sm:rounded-[26px] sm:pb-5"
+                    className="-mb-12 rounded-t-[26px] border border-line border-t-white/15 bg-surface/95 p-5 pb-[calc(1.75rem+3rem)] backdrop-blur-xl shadow-[0_-18px_50px_-12px_rgba(0,0,0,0.9)] sm:mb-0 sm:rounded-[26px] sm:pb-5"
                   >
                     {/* Drag grabber (mobile) */}
                     <div

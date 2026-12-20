@@ -20,10 +20,12 @@ export function FoodArt({
   icon,
   imageUrl,
   className = "h-full w-full",
+  fit = "cover",
 }: {
   icon: MenuItem["icon"];
   imageUrl?: string;
   className?: string;
+  fit?: "cover" | "contain";
 }) {
   const [customFailed, setCustomFailed] = React.useState(false);
 
@@ -32,6 +34,7 @@ export function FoodArt({
   }, [imageUrl]);
 
   const showCustom = Boolean(imageUrl && !customFailed);
+  const fitClass = fit === "contain" ? "object-contain" : "object-cover";
 
   return (
     <span
@@ -48,7 +51,7 @@ export function FoodArt({
           sizes="(max-width: 640px) 180px, 240px"
           unoptimized={imageUrl.startsWith("data:")}
           onError={() => setCustomFailed(true)}
-          className="object-cover"
+          className={fitClass}
         />
       ) : (
         <Image
@@ -58,7 +61,7 @@ export function FoodArt({
           loading="lazy"
           quality={75}
           sizes="(max-width: 640px) 180px, 240px"
-          className="object-cover"
+          className={fitClass}
         />
       )}
     </span>

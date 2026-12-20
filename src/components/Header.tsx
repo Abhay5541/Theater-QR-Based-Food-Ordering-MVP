@@ -85,7 +85,7 @@ export function Header({
       >
         {showBack &&
           (backHref ? (
-            <Link href={backHref} aria-label="Back" className={backBtnClass}>
+            <Link href={backHref} replace aria-label="Back" className={backBtnClass}>
               ‹
             </Link>
           ) : (

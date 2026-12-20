@@ -32,18 +32,21 @@ async function MenuLoader({
 function MenuSkeleton() {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col bg-bg text-ink">
-      <div className="h-[68px] border-b border-line/60 bg-surface/60 px-5 py-3.5" />
-      <div className="p-5">
-        <div className="h-[92px] w-full animate-pulse rounded-[20px] bg-surface" />
-        <div className="mt-4 flex gap-2">
+      <div className="px-4 pt-3">
+        <div className="h-[68px] animate-pulse rounded-3xl border border-white/10 bg-surface/80" />
+      </div>
+      <div className="space-y-4 p-4">
+        <div className="h-14 w-full animate-pulse rounded-2xl bg-surface" />
+        <div className="h-32 w-full animate-pulse rounded-[20px] bg-surface" />
+        <div className="flex gap-2 overflow-hidden">
           {[1, 2, 3, 4].map((n) => (
             <div
               key={n}
-              className="h-9 w-20 animate-pulse rounded-full bg-surface"
+              className="h-11 w-24 shrink-0 animate-pulse rounded-full bg-surface"
             />
           ))}
         </div>
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[1, 2, 3, 4].map((n) => (
             <div
               key={n}

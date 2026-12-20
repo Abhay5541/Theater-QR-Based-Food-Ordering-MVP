@@ -31,12 +31,21 @@ async function CartLoader({
 
 function CartSkeleton() {
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col bg-bg p-5 text-ink">
-      <div className="h-11 w-40 animate-pulse rounded-xl bg-surface" />
-      <div className="mt-4 space-y-3">
-        {[1, 2].map((n) => (
-          <div key={n} className="h-20 w-full animate-pulse rounded-2xl bg-surface" />
-        ))}
+    <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col bg-bg text-ink">
+      <div className="px-4 pt-3">
+        <div className="h-[68px] animate-pulse rounded-3xl border border-white/10 bg-surface/80" />
+      </div>
+      <div className="flex-1 space-y-4 p-4 pb-28">
+        <div className="h-12 w-full animate-pulse rounded-2xl bg-surface" />
+        <div className="space-y-3">
+          {[1, 2].map((n) => (
+            <div key={n} className="h-[84px] w-full animate-pulse rounded-[18px] bg-surface" />
+          ))}
+        </div>
+        <div className="h-52 w-full animate-pulse rounded-2xl bg-surface" />
+      </div>
+      <div className="px-4 pb-4">
+        <div className="h-[72px] w-full animate-pulse rounded-[20px] border border-white/10 bg-surface/80" />
       </div>
     </div>
   );

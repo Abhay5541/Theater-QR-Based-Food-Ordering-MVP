@@ -636,7 +636,7 @@ export default function AdminScreensPage() {
                                   aria-label="Edit movie name"
                                   className="h-10 w-full rounded-lg border border-line bg-bg px-2.5 text-base font-semibold text-ink outline-none focus:border-gold sm:text-xs"
                                 />
-                                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                                   <div className="space-y-1">
                                     <span className="block text-[11px] font-semibold text-muted">
                                       Start

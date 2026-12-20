@@ -337,22 +337,25 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
+  const stateRef = React.useRef(state);
+  stateRef.current = state;
+
   const clearCart = React.useCallback(() => {
-    setState((prev) => {
-      const next: CartState = {
-        ...prev,
-        items: {},
-        comboNotes: {},
-        idempotencyKey: makeIdempotencyKey(),
-        customerDetails: prev.customerDetails,
-      };
-      try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      } catch {
-        // Ignore storage write errors
-      }
-      return next;
-    });
+    const prev = stateRef.current;
+    const next: CartState = {
+      ...prev,
+      items: {},
+      comboNotes: {},
+      idempotencyKey: makeIdempotencyKey(),
+      customerDetails: prev.customerDetails,
+    };
+    stateRef.current = next;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage write errors
+    }
+    setState(next);
   }, []);
 
   const loadReorderItems = React.useCallback(

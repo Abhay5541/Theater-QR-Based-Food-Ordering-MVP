@@ -9,6 +9,7 @@ import { subscribeToTables } from "@/lib/realtime";
 import {
   AnimatePresence,
   motion,
+  useDragControls,
   useReducedMotion,
   useScroll,
   useTransform,
@@ -91,6 +92,7 @@ function CategoryIcon({ cat }: { cat: "popular" | MenuCategory | "all" }) {
 export function MenuClient({ menu }: { menu: MenuResponse }) {
   const router = useRouter();
   const prefersReducedMotion = useReducedMotion();
+  const itemDragControls = useDragControls();
   const { screen, items } = menu;
   const {
     items: cart,
@@ -728,14 +730,7 @@ export function MenuClient({ menu }: { menu: MenuResponse }) {
         }
       />
 
-      <motion.main
-        animate={{
-          scale: sheetOpen || Boolean(selectedItem) ? 0.975 : 1,
-          opacity: sheetOpen || Boolean(selectedItem) ? 0.7 : 1,
-        }}
-        transition={{ type: "spring", bounce: 0, duration: 0.3 }}
-        className="mx-auto w-full max-w-5xl flex-1 pb-24 origin-top"
-      >
+      <main className="mx-auto w-full max-w-5xl flex-1 pb-24">
         {/* Show & live closing countdown strip */}
         <div className="px-4 pt-3">
           <OrderingCountdown
@@ -956,7 +951,11 @@ export function MenuClient({ menu }: { menu: MenuResponse }) {
                       setHoveredItemId(null);
                     }
                   }}
-                  whileTap={prefersReducedMotion ? undefined : { scale: 0.975 }}
+                  whileTap={
+                    canHover && !prefersReducedMotion
+                      ? { scale: 0.975 }
+                      : undefined
+                  }
                   animate={{
                     scale: isHovered
                       ? prefersReducedMotion
@@ -1057,7 +1056,7 @@ export function MenuClient({ menu }: { menu: MenuResponse }) {
           )}
           </motion.section>
         </AnimatePresence>
-      </motion.main>
+      </main>
 
       {/* Spring-up sticky cart bar */}
       <AnimatePresence>
@@ -1140,7 +1139,7 @@ export function MenuClient({ menu }: { menu: MenuResponse }) {
                     dragConstraints={{ top: 0 }}
                     dragElastic={{ top: 0.08, bottom: 0.45 }}
                     onDragEnd={handleSheetDragEnd}
-                    className="glass-chrome pointer-events-auto w-full max-w-xl rounded-t-[24px] border-t border-white/15 px-5 pb-7 pt-3 shadow-2xl outline-none"
+                    className="glass-chrome pointer-events-auto -mb-12 w-full max-w-xl rounded-t-[24px] border-t border-white/15 px-5 pb-[calc(1.75rem+3rem)] pt-3 shadow-2xl outline-none"
                   >
                     <div
                       aria-hidden="true"
@@ -1227,9 +1226,9 @@ export function MenuClient({ menu }: { menu: MenuResponse }) {
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{
-                    duration: prefersReducedMotion ? 0.12 : 0.22,
+                    duration: prefersReducedMotion ? 0.1 : 0.2,
                   }}
-                  className="fixed inset-0 z-40 bg-bg/85 backdrop-blur-sm"
+                  className="fixed inset-0 z-40 bg-bg/80"
                 />
               </Dialog.Overlay>
               <div className="fixed inset-0 z-40 flex items-end justify-center pointer-events-none">
@@ -1239,20 +1238,23 @@ export function MenuClient({ menu }: { menu: MenuResponse }) {
                     animate={{
                       y: 0,
                       transition: prefersReducedMotion
-                        ? { duration: 0.15 }
-                        : { type: "spring", bounce: 0, duration: 0.36 },
+                        ? { duration: 0.12 }
+                        : { type: "spring", stiffness: 380, damping: 36, mass: 0.9 },
                     }}
                     exit={{
                       y: "100%",
                       transition: prefersReducedMotion
-                        ? { duration: 0.12 }
-                        : { duration: 0.24, ease: [0.32, 0.72, 0, 1] },
+                        ? { duration: 0.1 }
+                        : { duration: 0.22, ease: [0.32, 0.72, 0, 1] },
                     }}
-                    drag="y"
-                    dragConstraints={{ top: 0 }}
-                    dragElastic={{ top: 0.06, bottom: 0.45 }}
+                    drag={prefersReducedMotion ? false : "y"}
+                    dragControls={itemDragControls}
+                    dragListener={false}
+                    dragMomentum={false}
+                    dragConstraints={{ top: 0, bottom: 0 }}
+                    dragElastic={{ top: 0.04, bottom: 0.45 }}
                     onDragEnd={handleItemSheetDragEnd}
-                    className="pointer-events-auto relative w-full max-w-xl outline-none"
+                    className="pointer-events-auto relative -mb-12 w-full max-w-xl outline-none"
                   >
                     {/* Floating circular close button centered above sheet */}
                     <Dialog.Close asChild>
@@ -1268,13 +1270,11 @@ export function MenuClient({ menu }: { menu: MenuResponse }) {
                       </motion.button>
                     </Dialog.Close>
 
-                    <div className="glass-chrome max-h-[88dvh] overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-t-[28px] border-t border-white/15 bg-surface pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl">
-                      {/* Hero food image */}
+                    <div className="glass-chrome max-h-[88dvh] overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-t-[28px] border-t border-white/15 bg-surface pb-[calc(max(1rem,env(safe-area-inset-bottom))+3rem)] shadow-2xl">
+                      {/* Hero food image (drag handle zone) */}
                       <div
-                        className={[
-                          "food-stage relative w-full overflow-hidden rounded-t-[28px]",
-                          selectedItem.isCombo ? "h-28 sm:h-40" : "h-36 sm:h-48",
-                        ].join(" ")}
+                        onPointerDown={(e) => itemDragControls.start(e)}
+                        className="food-stage relative h-52 w-full touch-none overflow-hidden rounded-t-[28px] bg-bg/95 p-3 sm:h-64"
                       >
                         <div
                           aria-hidden="true"
@@ -1288,6 +1288,7 @@ export function MenuClient({ menu }: { menu: MenuResponse }) {
                         <FoodArt
                           icon={selectedItem.icon}
                           imageUrl={selectedItem.imageUrl}
+                          fit="contain"
                           className="h-full w-full"
                         />
                         <div
