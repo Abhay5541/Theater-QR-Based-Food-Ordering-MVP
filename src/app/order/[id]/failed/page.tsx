@@ -87,13 +87,26 @@ async function FailedLoader({
   );
 }
 
+function FailedSkeleton() {
+  return (
+    <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col bg-bg text-ink">
+      <div className="px-4 pt-3">
+        <div className="h-[68px] animate-pulse rounded-3xl border border-white/10 bg-surface/80" />
+      </div>
+      <main className="flex flex-1 flex-col items-center justify-center px-5 py-8">
+        <div className="h-72 w-full max-w-md animate-pulse rounded-3xl border border-line bg-surface" />
+      </main>
+    </div>
+  );
+}
+
 export default function PaymentFailedPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense fallback={<div className="min-h-dvh bg-bg" />}>
+    <Suspense fallback={<FailedSkeleton />}>
       <FailedLoader params={params} />
     </Suspense>
   );

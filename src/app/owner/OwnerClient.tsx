@@ -410,7 +410,7 @@ export function OwnerClient({
               type="button"
               onClick={() => void handleLogout()}
               aria-label="Sign out"
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-surface/80 px-3.5 text-xs font-semibold text-muted transition-all hover:border-white/20 hover:text-ink active:scale-[0.97] cursor-pointer"
+              className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-white/10 bg-surface/80 px-3.5 text-xs font-semibold text-muted transition-all hover:border-white/20 hover:text-ink active:scale-[0.97] cursor-pointer"
             >
               <RiLogoutBoxRLine className="size-4 shrink-0" aria-hidden="true" />
               <span>Sign out</span>
@@ -445,7 +445,7 @@ export function OwnerClient({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setRange(opt.id)}
-                  className={`relative min-h-[44px] rounded-full px-2 text-center text-xs font-bold transition-colors cursor-pointer sm:px-4 ${
+                  className={`relative min-h-[44px] whitespace-nowrap rounded-full px-2 text-center text-xs font-bold transition-colors cursor-pointer sm:px-4 ${
                     active ? "text-bg" : "text-muted hover:text-ink"
                   }`}
                 >
@@ -552,6 +552,8 @@ export function OwnerClient({
               <Skeleton shape="rect" className="h-[344px] w-full rounded-2xl lg:col-span-7" />
               <Skeleton shape="rect" className="h-[344px] w-full rounded-2xl lg:col-span-5" />
             </div>
+            <Skeleton shape="rect" className="h-[260px] w-full rounded-2xl" />
+            <Skeleton shape="rect" className="h-[200px] w-full rounded-3xl" />
           </div>
         ) : !summary ? (
           error ? null : (

@@ -638,7 +638,7 @@ export default function AdminDashboardPage() {
                         <button
                           type="button"
                           onClick={() => setSearch("")}
-                          className="inline-flex min-h-[36px] items-center rounded-lg border border-line px-3 text-xs font-semibold text-ink hover:border-gold cursor-pointer"
+                          className="inline-flex min-h-[44px] whitespace-nowrap items-center rounded-lg border border-line px-4 text-xs font-semibold text-ink hover:border-gold cursor-pointer"
                         >
                           Clear search
                         </button>

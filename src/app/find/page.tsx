@@ -181,7 +181,7 @@ export default function FindOrderPage() {
                       </p>
                       <span
                         className={[
-                          "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold capitalize sm:px-2.5 sm:py-1 sm:text-[11px]",
+                          "inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold capitalize sm:px-2.5 sm:py-1 sm:text-[11px]",
                           isReady
                             ? "bg-ok text-bg"
                             : isCollected
@@ -214,8 +214,8 @@ export default function FindOrderPage() {
                       <span className="text-gold">Open e-bill ›</span>
                     </div>
                   </Link>
-                  <button
-                    type="button"
+                  <Link
+                    href={`/t/${encodeURIComponent(order.theatreSlug)}/s/${order.screenNumber}/cart`}
                     onClick={() => {
                       loadReorderItems(
                         order.items.map((i) => ({
@@ -231,15 +231,12 @@ export default function FindOrderPage() {
                           seatNumber: order.seatNumber,
                         }
                       );
-                      router.push(
-                        `/t/${encodeURIComponent(order.theatreSlug)}/s/${order.screenNumber}/cart`
-                      );
                     }}
-                    className="mt-1.5 inline-flex min-h-[38px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-line bg-surface-elevated px-3 text-xs font-semibold text-ink transition-colors hover:border-gold/50 hover:text-gold active:scale-[0.98]"
+                    className="mt-1.5 inline-flex min-h-[44px] w-full whitespace-nowrap cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-line bg-surface-elevated px-3 text-xs font-semibold text-ink transition-colors hover:border-gold/50 hover:text-gold active:scale-[0.98]"
                   >
                     <RiRepeatLine className="size-3.5 shrink-0" aria-hidden="true" />
                     <span>Reorder items</span>
-                  </button>
+                  </Link>
                 </motion.div>
               );
             })}

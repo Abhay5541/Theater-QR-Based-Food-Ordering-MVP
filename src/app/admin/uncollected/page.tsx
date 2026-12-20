@@ -143,7 +143,10 @@ export default function AdminUncollectedPage() {
                     <Skeleton shape="text" className="h-3 w-36" />
                   </div>
                 </div>
-                <Skeleton shape="rect" className="h-11 w-28 rounded-xl" />
+                <div className="flex shrink-0 items-center gap-2">
+                  <Skeleton shape="rect" className="h-11 w-20 rounded-lg" />
+                  <Skeleton shape="rect" className="h-11 w-28 rounded-lg" />
+                </div>
               </div>
             ))}
           </div>
@@ -188,14 +191,14 @@ export default function AdminUncollectedPage() {
                   <button
                     type="button"
                     onClick={() => void handleRejectRefund(order)}
-                    className="min-h-[44px] rounded-lg border border-line px-4 py-2 text-xs font-semibold text-muted transition-colors hover:text-ink active:scale-[0.97] cursor-pointer"
+                    className="min-h-[44px] whitespace-nowrap rounded-lg border border-line px-4 py-2 text-xs font-semibold text-muted transition-colors hover:text-ink active:scale-[0.97] cursor-pointer"
                   >
                     Reject
                   </button>
                   <button
                     type="button"
                     onClick={() => setRefundTarget(order)}
-                    className="min-h-[44px] rounded-lg border border-danger/50 px-5 py-2 text-sm font-semibold text-danger transition-transform hover:bg-danger/10 active:scale-[0.97] cursor-pointer"
+                    className="min-h-[44px] whitespace-nowrap rounded-lg border border-danger/50 px-5 py-2 text-sm font-semibold text-danger transition-transform hover:bg-danger/10 active:scale-[0.97] cursor-pointer"
                   >
                     Issue refund
                   </button>

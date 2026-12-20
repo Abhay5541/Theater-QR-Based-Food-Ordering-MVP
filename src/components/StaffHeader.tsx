@@ -230,7 +230,7 @@ function StaffHeaderView({
                   key={tab.key}
                   href={tab.href}
                   className={[
-                    "relative inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full px-4 font-semibold transition-colors md:flex-none",
+                    "relative inline-flex min-h-[44px] flex-1 whitespace-nowrap items-center justify-center rounded-full px-4 font-semibold transition-colors md:flex-none",
                     isActive ? "text-bg" : "text-muted hover:text-ink",
                   ].join(" ")}
                 >
@@ -372,7 +372,7 @@ function StaffHeaderView({
                         <Link
                           href="/staff/inventory"
                           onClick={() => setAlertsOpen(false)}
-                          className="mt-2.5 flex min-h-[38px] w-full items-center justify-center rounded-xl bg-gold/15 text-xs font-bold text-gold transition-colors hover:bg-gold/25"
+                          className="mt-2.5 flex min-h-[44px] w-full whitespace-nowrap items-center justify-center rounded-xl bg-gold/15 text-xs font-bold text-gold transition-colors hover:bg-gold/25"
                         >
                           Open Inventory ›
                         </Link>
@@ -388,7 +388,7 @@ function StaffHeaderView({
               type="button"
               onClick={handleLogout}
               aria-label="Sign out"
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-surface/80 px-3.5 text-xs font-semibold text-muted transition-all hover:border-white/20 hover:text-ink active:scale-[0.97] cursor-pointer"
+              className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-white/10 bg-surface/80 px-3.5 text-xs font-semibold text-muted transition-all hover:border-white/20 hover:text-ink active:scale-[0.97] cursor-pointer"
             >
               <RiLogoutBoxRLine className="size-4 shrink-0" aria-hidden="true" />
               <span>Sign out</span>

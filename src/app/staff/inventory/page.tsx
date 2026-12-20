@@ -424,7 +424,7 @@ export default function StaffInventoryPage() {
                   type="button"
                   onClick={() => setActiveCategory(cat.id)}
                   className={[
-                    "relative min-h-[44px] rounded-full px-4 text-xs font-semibold cursor-pointer transition-colors",
+                    "relative min-h-[44px] whitespace-nowrap rounded-full px-4 text-xs font-semibold cursor-pointer transition-colors",
                     isActive ? "text-bg" : "text-muted hover:text-ink",
                   ].join(" ")}
                 >
@@ -477,15 +477,16 @@ export default function StaffInventoryPage() {
                   className="space-y-3 rounded-xl border border-line bg-surface p-3.5"
                 >
                   <div className="flex items-start gap-3">
-                    <Skeleton shape="rect" className="h-14 w-14 shrink-0" />
+                    <Skeleton shape="rect" className="h-12 w-12 shrink-0 rounded-xl" />
                     <div className="flex-1 space-y-2">
                       <Skeleton shape="text" className="h-4 w-32" />
                       <Skeleton shape="text" className="h-3 w-20" />
                     </div>
                   </div>
+                  <Skeleton shape="rect" className="h-1.5 w-full rounded-full" />
                   <div className="flex items-center justify-between border-t border-white/[0.07] pt-2.5">
-                    <Skeleton shape="rect" className="h-9 w-24 rounded-full" />
-                    <Skeleton shape="rect" className="h-9 w-28 rounded-full" />
+                    <Skeleton shape="rect" className="h-11 w-28 rounded-full" />
+                    <Skeleton shape="rect" className="h-11 w-24 rounded-full" />
                   </div>
                 </div>
               ))}

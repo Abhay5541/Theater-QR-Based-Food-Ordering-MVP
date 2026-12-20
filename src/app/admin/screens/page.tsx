@@ -501,7 +501,7 @@ export default function AdminScreensPage() {
                     type="button"
                     onClick={() => setScreenFilter(val)}
                     className={[
-                      "relative min-h-[36px] rounded-full px-4 text-xs font-semibold cursor-pointer transition-colors",
+                      "relative min-h-[44px] whitespace-nowrap rounded-full px-4 text-xs font-semibold cursor-pointer transition-colors",
                       isActive ? "text-bg" : "text-muted hover:text-ink",
                     ].join(" ")}
                   >
@@ -687,7 +687,7 @@ export default function AdminScreensPage() {
                                     type="button"
                                     disabled={savingShowId === sh.id}
                                     onClick={() => handleSaveShowEdit(sh.id)}
-                                    className="min-h-[40px] flex-1 rounded-lg bg-gold text-xs font-bold text-bg transition-transform active:scale-[0.97] disabled:opacity-50 cursor-pointer"
+                                    className="min-h-[44px] flex-1 rounded-lg bg-gold text-xs font-bold text-bg transition-transform active:scale-[0.97] disabled:opacity-50 cursor-pointer"
                                   >
                                     {savingShowId === sh.id
                                       ? "Saving..."
@@ -696,7 +696,7 @@ export default function AdminScreensPage() {
                                   <button
                                     type="button"
                                     onClick={() => setEditingShowId(null)}
-                                    className="min-h-[38px] rounded-lg border border-line px-3 text-xs font-semibold text-ink transition-transform active:scale-[0.97] cursor-pointer"
+                                    className="min-h-[44px] rounded-lg border border-line px-4 text-xs font-semibold text-ink transition-transform active:scale-[0.97] cursor-pointer"
                                   >
                                     Cancel
                                   </button>

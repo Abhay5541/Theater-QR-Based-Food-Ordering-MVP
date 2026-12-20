@@ -478,7 +478,7 @@ export default function AdminReportsPage() {
                     type="button"
                     onClick={() => setPeriod(p)}
                     className={[
-                      "relative min-h-[36px] rounded-full px-4 text-xs font-semibold capitalize cursor-pointer transition-colors",
+                      "relative min-h-[44px] whitespace-nowrap rounded-full px-4 text-xs font-semibold capitalize cursor-pointer transition-colors",
                       active ? "text-bg" : "text-muted hover:text-ink",
                     ].join(" ")}
                   >
@@ -503,7 +503,7 @@ export default function AdminReportsPage() {
               type="button"
               onClick={() => void copySummary()}
               disabled={loading}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-line bg-surface px-4 py-2 text-sm font-semibold transition-transform hover:border-gold active:scale-[0.97] cursor-pointer disabled:opacity-50"
+              className="inline-flex min-h-[44px] whitespace-nowrap items-center gap-2 rounded-xl border border-line bg-surface px-4 py-2 text-sm font-semibold transition-transform hover:border-gold active:scale-[0.97] cursor-pointer disabled:opacity-50"
             >
               {copied ? (
                 <>
@@ -521,7 +521,7 @@ export default function AdminReportsPage() {
             <button
               type="button"
               onClick={exportCsv}
-              className="min-h-[44px] rounded-xl border border-line bg-surface px-4 py-2 text-sm font-semibold transition-transform hover:border-gold active:scale-[0.97] cursor-pointer"
+              className="min-h-[44px] whitespace-nowrap rounded-xl border border-line bg-surface px-4 py-2 text-sm font-semibold transition-transform hover:border-gold active:scale-[0.97] cursor-pointer"
             >
               Export CSV
             </button>
@@ -566,7 +566,7 @@ export default function AdminReportsPage() {
                       setFromDate(val);
                       if (toDate && val > toDate) setToDate(val);
                     }}
-                    className="mt-1 block h-10 rounded-lg border border-line bg-bg px-3 text-sm font-normal text-ink outline-none focus:border-gold"
+                    className="mt-1 block h-11 rounded-lg border border-line bg-bg px-3 text-sm font-normal text-ink outline-none focus:border-gold"
                   />
                 </label>
                 <label className="block font-semibold text-muted">
@@ -576,7 +576,7 @@ export default function AdminReportsPage() {
                     value={toDate}
                     min={fromDate || undefined}
                     onChange={(e) => setToDate(e.target.value)}
-                    className="mt-1 block h-10 rounded-lg border border-line bg-bg px-3 text-sm font-normal text-ink outline-none focus:border-gold"
+                    className="mt-1 block h-11 rounded-lg border border-line bg-bg px-3 text-sm font-normal text-ink outline-none focus:border-gold"
                   />
                 </label>
                 <p className="pb-2 text-xs text-muted">
@@ -636,10 +636,16 @@ export default function AdminReportsPage() {
             role="status"
             aria-busy="true"
             aria-label="Loading sales charts"
-            className="grid gap-4 lg:grid-cols-12"
+            className="space-y-4"
           >
-            <Skeleton shape="rect" className="h-[344px] w-full rounded-2xl lg:col-span-7" />
-            <Skeleton shape="rect" className="h-[344px] w-full rounded-2xl lg:col-span-5" />
+            <div className="grid gap-4 lg:grid-cols-12">
+              <Skeleton shape="rect" className="h-[344px] w-full rounded-2xl lg:col-span-7" />
+              <Skeleton shape="rect" className="h-[344px] w-full rounded-2xl lg:col-span-5" />
+            </div>
+            <div className="grid gap-4 lg:grid-cols-12">
+              <Skeleton shape="rect" className="h-[300px] w-full rounded-2xl lg:col-span-7" />
+              <Skeleton shape="rect" className="h-[300px] w-full rounded-2xl lg:col-span-5" />
+            </div>
           </div>
         ) : (
           <>

@@ -97,8 +97,9 @@ export default function AdminQrPage() {
   return (
     <AdminShell active="qr">
       <h1 className="font-display text-3xl font-bold print:hidden">QR codes</h1>
-      <div className="mt-5 grid gap-5 lg:grid-cols-2 lg:items-start print:mt-0 print:block">
-        <section className="rounded-3xl border border-border-button-default bg-background-secondary-default p-5 print:hidden">
+      <div className="mt-5 grid gap-5 lg:grid-cols-2 print:mt-0 print:block">
+        <section className="flex h-full flex-col justify-between rounded-3xl border border-border-button-default bg-background-secondary-default p-6 print:hidden">
+          <div className="space-y-4">
           <div>
             <label
               htmlFor="qr-screen-select"
@@ -172,7 +173,7 @@ export default function AdminQrPage() {
               </Select.Portal>
             </Select.Root>
           </div>
-          <label className="mt-4 block text-sm">
+          <label className="block text-sm">
             Poster headline
             <input
               value={headline}
@@ -180,7 +181,7 @@ export default function AdminQrPage() {
               className="mt-2 h-11 w-full rounded-lg border border-line bg-bg px-3 text-ink outline-none focus:border-gold"
             />
           </label>
-          <div className="mt-4 rounded-xl border border-line/70 bg-bg/60 p-3">
+          <div className="rounded-xl border border-line/70 bg-bg/60 p-3">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
               Scannable URL
             </p>
@@ -188,8 +189,9 @@ export default function AdminQrPage() {
               {fullUrl}
             </code>
           </div>
+          </div>
 
-          <div className="mt-5 flex flex-wrap gap-2.5 border-t border-white/[0.07] pt-4">
+          <div className="mt-6 flex flex-wrap gap-2.5 border-t border-white/[0.07] pt-4">
             <button
               type="button"
               onClick={downloadSvg}

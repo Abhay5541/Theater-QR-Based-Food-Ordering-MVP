@@ -718,7 +718,7 @@ export function MenuClient({ menu }: { menu: MenuResponse }) {
               whileTap={prefersReducedMotion ? undefined : { scale: 0.94 }}
               onClick={() => setEditingDetails(true)}
               aria-label="Wrong seat number? Change seat or details"
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-gold/40 bg-surface px-3.5 text-xs font-semibold text-gold cursor-pointer hover:border-gold"
+              className="inline-flex min-h-[44px] whitespace-nowrap items-center gap-1.5 rounded-full border border-gold/40 bg-surface px-3.5 text-xs font-semibold text-gold cursor-pointer hover:border-gold"
             >
               <span>Seat {customerDetails.seatNumber}</span>
               <span className="text-muted">·</span>
@@ -800,7 +800,7 @@ export function MenuClient({ menu }: { menu: MenuResponse }) {
                     setActiveTab(cat);
                   }}
                   className={[
-                    "relative min-h-[44px] shrink-0 snap-start rounded-full px-4 py-2 text-sm font-semibold cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold",
+                    "relative min-h-[44px] shrink-0 snap-start whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold",
                     active ? "text-bg" : "text-muted hover:text-ink",
                   ].join(" ")}
                 >
@@ -827,7 +827,7 @@ export function MenuClient({ menu }: { menu: MenuResponse }) {
           <div
             role="group"
             aria-label="Dietary preference"
-            className="glass-chrome inline-flex self-start items-center gap-1 rounded-full border border-white/10 p-1 shadow-[0_10px_28px_-10px_rgba(0,0,0,0.6)] sm:self-auto"
+            className="glass-chrome inline-flex shrink-0 self-start items-center gap-1 rounded-full border border-white/10 p-1 shadow-[0_10px_28px_-10px_rgba(0,0,0,0.6)] sm:self-auto"
           >
             {(
               [
@@ -844,7 +844,7 @@ export function MenuClient({ menu }: { menu: MenuResponse }) {
                   aria-pressed={active}
                   onClick={() => setDietFilter(opt.id)}
                   className={[
-                    "relative inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold",
+                    "relative inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full px-3 text-xs font-semibold cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold",
                     active ? "text-ink" : "text-muted hover:text-ink",
                   ].join(" ")}
                 >

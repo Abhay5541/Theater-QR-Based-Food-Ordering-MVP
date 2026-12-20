@@ -174,7 +174,7 @@ function AdminShellView({
               type="button"
               onClick={() => void handleLogout()}
               aria-label="Sign out"
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-surface/80 px-3.5 text-xs font-semibold text-muted transition-all hover:border-white/20 hover:text-ink active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring cursor-pointer"
+              className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-white/10 bg-surface/80 px-3.5 text-xs font-semibold text-muted transition-all hover:border-white/20 hover:text-ink active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring cursor-pointer"
             >
               <RiLogoutBoxRLine className="size-4 shrink-0" aria-hidden="true" />
               <span>Sign out</span>
@@ -243,7 +243,7 @@ function AdminShellView({
               </span>
               <Link
                 href="/admin/settings"
-                className="inline-flex min-h-[36px] items-center rounded-lg border border-danger/50 bg-bg/60 px-3 py-1.5 font-semibold text-ink transition-transform hover:border-danger active:scale-[0.97]"
+                className="inline-flex min-h-[44px] whitespace-nowrap items-center rounded-lg border border-danger/50 bg-bg/60 px-3.5 py-2 font-semibold text-ink transition-transform hover:border-danger active:scale-[0.97]"
               >
                 Resume in Settings
               </Link>

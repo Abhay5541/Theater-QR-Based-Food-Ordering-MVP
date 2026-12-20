@@ -941,7 +941,7 @@ export default function AdminMenuPage() {
                   type="button"
                   onClick={() => setActiveCategory(cat.id)}
                   className={[
-                    "relative min-h-[36px] rounded-full px-4 text-xs font-semibold cursor-pointer transition-colors",
+                    "relative min-h-[44px] whitespace-nowrap rounded-full px-4 text-xs font-semibold cursor-pointer transition-colors",
                     isActive ? "text-bg" : "text-muted hover:text-ink",
                   ].join(" ")}
                 >
@@ -991,21 +991,21 @@ export default function AdminMenuPage() {
               {Array.from({ length: 6 }).map((_, idx) => (
                 <div
                   key={`menu-skel-${idx}`}
-                  className="space-y-3 rounded-2xl border border-line bg-surface p-4"
+                  className="space-y-3 rounded-xl border border-line bg-surface p-3.5"
                 >
                   <div className="flex items-start gap-3">
-                    <Skeleton shape="rect" className="h-16 w-16 shrink-0" />
+                    <Skeleton shape="rect" className="h-12 w-12 shrink-0 rounded-xl" />
                     <div className="flex-1 space-y-2">
                       <Skeleton shape="text" className="h-4 w-32" />
                       <Skeleton shape="text" className="h-3.5 w-20" />
-                      <Skeleton shape="text" className="h-3 w-24" />
                     </div>
                   </div>
+                  <Skeleton shape="rect" className="h-1.5 w-full rounded-full" />
                   <div className="flex items-center justify-between border-t border-white/[0.07] pt-2.5">
                     <Skeleton shape="text" className="h-4 w-16" />
                     <div className="flex items-center gap-2">
                       <Skeleton shape="rect" className="h-6 w-20 rounded-full" />
-                      <Skeleton shape="rect" className="h-9 w-14 rounded-lg" />
+                      <Skeleton shape="rect" className="h-11 w-16 rounded-lg" />
                     </div>
                   </div>
                 </div>
@@ -1161,7 +1161,7 @@ export default function AdminMenuPage() {
                         <button
                           type="button"
                           aria-label="Close"
-                          className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink transition-transform active:scale-[0.95] cursor-pointer"
+                          className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink transition-transform active:scale-[0.95] cursor-pointer"
                         >
                           ×
                         </button>
