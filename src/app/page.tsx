@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
+import { RiSearchLine } from "@remixicon/react";
 import { Header, TokenTicket } from "@/components";
 import { TheatreNameText } from "@/components/CartContext";
 import { HowItWorksShowcase } from "@/components/HowItWorksShowcase";
@@ -10,10 +11,10 @@ import { getSettings, listScreens, THEATRE_CONFIG } from "@/lib/data";
 
 function ScreenPickerSkeleton() {
   return (
-    <div className="mt-7 space-y-3">
-      <div className="h-[116px] animate-pulse rounded-[20px] border border-line bg-surface/80" />
-      <div className="h-[48px] w-40 animate-pulse rounded-[14px] border border-line bg-surface/80" />
-    </div>
+    <div
+      aria-hidden="true"
+      className="h-[52px] w-[144px] animate-pulse rounded-[14px] border border-line bg-surface/80"
+    />
   );
 }
 
@@ -64,9 +65,19 @@ export default function HomePage() {
               pre-packed orders when their live token turns ready.
             </p>
 
-            <Suspense fallback={<ScreenPickerSkeleton />}>
-              <DynamicLobbyPicker />
-            </Suspense>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Suspense fallback={<ScreenPickerSkeleton />}>
+                <DynamicLobbyPicker />
+              </Suspense>
+
+              <Link
+                href="/find"
+                className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-[14px] border border-line border-t-white/14 bg-surface px-6 text-base font-semibold text-ink shadow-[0_8px_20px_-12px_rgba(0,0,0,0.75)] transition-colors duration-150 hover:border-gold/50 hover:bg-surface-elevated active:scale-[0.97]"
+              >
+                <RiSearchLine className="size-4 text-gold" aria-hidden="true" />
+                <span>Find my order</span>
+              </Link>
+            </div>
           </div>
 
           <div className="mx-auto w-full max-w-xs">

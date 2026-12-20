@@ -229,7 +229,8 @@ export default function AdminSettingsPage() {
           </div>
         ) : (
           <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
-            {/* 1. Theatre & Billing */}
+            <div className="space-y-6">
+              {/* 1. Theatre & Billing */}
             <section className="space-y-3.5 rounded-3xl border border-border-button-default bg-background-secondary-default p-5">
               <h2 className="font-display text-xl font-bold text-gold">
                 Theatre &amp; Billing
@@ -337,52 +338,6 @@ export default function AdminSettingsPage() {
               </label>
             </section>
 
-            {/* Live Thermal Bill Preview */}
-            <section className="space-y-3 rounded-3xl border border-border-button-default bg-background-secondary-default p-5">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <h2 className="font-display text-xl font-bold text-gold">
-                    Live Thermal Bill Preview
-                  </h2>
-                  <p className="text-xs text-muted">
-                    80mm bag-tag &amp; GST receipt — updates as you edit.
-                  </p>
-                </div>
-              </div>
-              <div className="rounded-xl bg-bg/70 p-4">
-                <PrintableBill
-                  preview
-                  order={{
-                    ...SAMPLE_PREVIEW_ORDER,
-                    taxPaise: Math.round(
-                      SAMPLE_PREVIEW_ORDER.subtotalPaise *
-                        ((Number.parseFloat(taxPct || "0") || 0) / 100)
-                    ),
-                    platformFeePaise: Math.round(
-                      SAMPLE_PREVIEW_ORDER.subtotalPaise *
-                        ((Number.parseFloat(platformFeePct || "0") || 0) / 100)
-                    ),
-                    totalPaise:
-                      SAMPLE_PREVIEW_ORDER.subtotalPaise +
-                      Math.round(
-                        SAMPLE_PREVIEW_ORDER.subtotalPaise *
-                          ((Number.parseFloat(taxPct || "0") || 0) / 100)
-                      ) +
-                      Math.round(
-                        SAMPLE_PREVIEW_ORDER.subtotalPaise *
-                          ((Number.parseFloat(platformFeePct || "0") || 0) / 100)
-                      ),
-                  }}
-                  settings={{
-                    ...settings,
-                    taxRate: (Number.parseFloat(taxPct || "0") || 0) / 100,
-                    platformFeeRate:
-                      (Number.parseFloat(platformFeePct || "0") || 0) / 100,
-                  }}
-                />
-              </div>
-            </section>
-
             {/* 2. Ordering Cutoff & Checkout */}
             <section className="space-y-3.5 rounded-3xl border border-border-button-default bg-background-secondary-default p-5">
               <h2 className="font-display text-xl font-bold text-gold">
@@ -463,6 +418,54 @@ export default function AdminSettingsPage() {
                     })
                   }
                   aria-label="Pause all ordering"
+                />
+              </div>
+            </section>
+            </div>
+
+            <div className="space-y-6">
+            {/* Live Thermal Bill Preview */}
+            <section className="space-y-3 rounded-3xl border border-border-button-default bg-background-secondary-default p-5">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h2 className="font-display text-xl font-bold text-gold">
+                    Live Thermal Bill Preview
+                  </h2>
+                  <p className="text-xs text-muted">
+                    80mm bag-tag &amp; GST receipt — updates as you edit.
+                  </p>
+                </div>
+              </div>
+              <div className="rounded-xl bg-bg/70 p-4">
+                <PrintableBill
+                  preview
+                  order={{
+                    ...SAMPLE_PREVIEW_ORDER,
+                    taxPaise: Math.round(
+                      SAMPLE_PREVIEW_ORDER.subtotalPaise *
+                        ((Number.parseFloat(taxPct || "0") || 0) / 100)
+                    ),
+                    platformFeePaise: Math.round(
+                      SAMPLE_PREVIEW_ORDER.subtotalPaise *
+                        ((Number.parseFloat(platformFeePct || "0") || 0) / 100)
+                    ),
+                    totalPaise:
+                      SAMPLE_PREVIEW_ORDER.subtotalPaise +
+                      Math.round(
+                        SAMPLE_PREVIEW_ORDER.subtotalPaise *
+                          ((Number.parseFloat(taxPct || "0") || 0) / 100)
+                      ) +
+                      Math.round(
+                        SAMPLE_PREVIEW_ORDER.subtotalPaise *
+                          ((Number.parseFloat(platformFeePct || "0") || 0) / 100)
+                      ),
+                  }}
+                  settings={{
+                    ...settings,
+                    taxRate: (Number.parseFloat(taxPct || "0") || 0) / 100,
+                    platformFeeRate:
+                      (Number.parseFloat(platformFeePct || "0") || 0) / 100,
+                  }}
                 />
               </div>
             </section>
@@ -589,6 +592,7 @@ export default function AdminSettingsPage() {
                 counter tablet.
               </p>
             </section>
+            </div>
 
             {/* 5. Launch Hygiene */}
             <section className="space-y-3 rounded-2xl border border-danger/35 bg-danger/5 p-5 lg:col-span-2">

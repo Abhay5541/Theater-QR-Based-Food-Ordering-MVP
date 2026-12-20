@@ -867,7 +867,7 @@ export default function StaffBoardPage() {
         </div>
       )}
 
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-2 px-4">
+      <div className="mt-4 flex flex-col items-center gap-2.5 px-4">
         <div
           role="group"
           aria-label="Filter by screen"
@@ -875,9 +875,10 @@ export default function StaffBoardPage() {
         >
           <button
             type="button"
+            aria-pressed={screenFilter === "all"}
             onClick={() => setScreenFilter("all")}
             className={[
-              "relative shrink-0 snap-start min-h-[36px] rounded-full px-4 text-xs font-semibold cursor-pointer transition-colors",
+              "relative shrink-0 snap-start min-h-[44px] rounded-full px-4 text-xs font-semibold cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold",
               screenFilter === "all"
                 ? "text-bg"
                 : "text-muted hover:text-ink",
@@ -929,7 +930,8 @@ export default function StaffBoardPage() {
           })}
         </div>
 
-        <motion.button
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <motion.button
           type="button"
           whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
           transition={{ type: "spring", bounce: 0, duration: 0.16 }}
@@ -953,7 +955,7 @@ export default function StaffBoardPage() {
           }}
           aria-pressed={soundEnabled}
           className={[
-            "inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold cursor-pointer transition-colors",
+            "inline-flex min-h-[44px] whitespace-nowrap items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold cursor-pointer transition-colors",
             soundEnabled
               ? "border-ok/45 bg-ok/15 text-ok hover:bg-ok/25"
               : "border-line bg-surface text-muted hover:text-ink",
@@ -975,7 +977,7 @@ export default function StaffBoardPage() {
             setCollectedOpen(true);
           }}
           className={[
-            "inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 text-xs font-bold cursor-pointer transition-colors",
+            "inline-flex min-h-[44px] whitespace-nowrap items-center gap-2 rounded-full border px-4 text-xs font-bold cursor-pointer transition-colors",
             collectedCount > 0
               ? "border-ok/35 bg-ok/10 text-ok hover:bg-ok/20"
               : "border-line bg-surface text-muted hover:text-ink",
@@ -992,7 +994,7 @@ export default function StaffBoardPage() {
           type="button"
           onClick={() => setUncollectedOpen(true)}
           className={[
-            "inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 text-xs font-bold cursor-pointer transition-colors",
+            "inline-flex min-h-[44px] whitespace-nowrap items-center gap-2 rounded-full border px-4 text-xs font-bold cursor-pointer transition-colors",
             uncollectedOrders.length > 0
               ? "border-gold/50 bg-gold/15 text-gold hover:bg-gold/25"
               : "border-line bg-surface text-muted hover:text-ink",
@@ -1010,7 +1012,7 @@ export default function StaffBoardPage() {
           aria-pressed={autoPrintOnReady}
           title="Automatically print bag tag when clicking Mark packed / ready"
           className={[
-            "inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold cursor-pointer transition-colors",
+            "inline-flex min-h-[44px] whitespace-nowrap items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold cursor-pointer transition-colors",
             autoPrintOnReady
               ? "border-gold/55 bg-gold/15 text-gold"
               : "border-line bg-surface text-muted hover:text-ink",
@@ -1019,6 +1021,7 @@ export default function StaffBoardPage() {
           <RiPrinterLine className="size-3.5 shrink-0" aria-hidden="true" />
           <span>{autoPrintOnReady ? "Auto-print on" : "Auto-print off"}</span>
         </button>
+        </div>
       </div>
 
       <AnimatePresence initial={false}>

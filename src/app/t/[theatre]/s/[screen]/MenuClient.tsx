@@ -138,13 +138,21 @@ export function MenuClient({ menu }: { menu: MenuResponse }) {
   }, [syncShowSession, screen]);
 
   React.useEffect(() => {
-    return subscribeToTables(
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (e.persisted) router.refresh();
+    };
+    window.addEventListener("pageshow", onPageShow);
+    const unsub = subscribeToTables(
       ["menu_items", "screens", "shows"],
       () => {
         if (!document.hidden) router.refresh();
       },
       250
     );
+    return () => {
+      window.removeEventListener("pageshow", onPageShow);
+      unsub();
+    };
   }, [router]);
 
   const { scrollY } = useScroll();

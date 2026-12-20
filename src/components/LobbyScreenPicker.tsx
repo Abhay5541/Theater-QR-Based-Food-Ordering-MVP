@@ -7,7 +7,6 @@ import { AnimatePresence, motion, useReducedMotion, type PanInfo } from "motion/
 import {
   RiCloseLine,
   RiMovie2Line,
-  RiSearchLine,
   RiTimeLine,
 } from "@remixicon/react";
 import type { ScreenInfo } from "@/lib/types";
@@ -51,32 +50,22 @@ export function LobbyScreenPicker({
 
   return (
     <>
-      <div className="mt-7 flex flex-wrap gap-3">
-        {openScreens.length >= 2 ? (
-          <button
-            type="button"
-            onClick={() => setSheetOpen(true)}
-            className="inline-flex min-h-[52px] cursor-pointer items-center justify-center rounded-[14px] bg-gold px-6 text-base font-bold text-bg shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_24px_-6px_color-mix(in_srgb,var(--color-gold)_55%,transparent)] transition-transform duration-150 hover:brightness-105 active:scale-[0.97]"
-          >
-            <span>Order now ›</span>
-          </button>
-        ) : (
-          <Link
-            href={singleScreenHref}
-            className="inline-flex min-h-[52px] items-center justify-center rounded-[14px] bg-gold px-6 text-base font-bold text-bg shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_24px_-6px_color-mix(in_srgb,var(--color-gold)_55%,transparent)] transition-transform duration-150 hover:brightness-105 active:scale-[0.97]"
-          >
-            <span>Order now ›</span>
-          </Link>
-        )}
-
-        <Link
-          href="/find"
-          className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-[14px] border border-line border-t-white/14 bg-surface px-6 text-base font-semibold text-ink shadow-[0_8px_20px_-12px_rgba(0,0,0,0.75)] transition-colors duration-150 hover:border-gold/50 hover:bg-surface-elevated active:scale-[0.97]"
+      {openScreens.length >= 2 ? (
+        <button
+          type="button"
+          onClick={() => setSheetOpen(true)}
+          className="inline-flex min-h-[52px] cursor-pointer items-center justify-center rounded-[14px] bg-gold px-6 text-base font-bold text-bg shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_24px_-6px_color-mix(in_srgb,var(--color-gold)_55%,transparent)] transition-transform duration-150 hover:brightness-105 active:scale-[0.97]"
         >
-          <RiSearchLine className="size-4 text-gold" aria-hidden="true" />
-          <span>Find my order</span>
+          <span>Order now ›</span>
+        </button>
+      ) : (
+        <Link
+          href={singleScreenHref}
+          className="inline-flex min-h-[52px] items-center justify-center rounded-[14px] bg-gold px-6 text-base font-bold text-bg shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_24px_-6px_color-mix(in_srgb,var(--color-gold)_55%,transparent)] transition-transform duration-150 hover:brightness-105 active:scale-[0.97]"
+        >
+          <span>Order now ›</span>
         </Link>
-      </div>
+      )}
 
       {/* Apple-style Screen Picker Sheet (only when 2+ screens are open) */}
       <Dialog.Root open={sheetOpen} onOpenChange={setSheetOpen}>

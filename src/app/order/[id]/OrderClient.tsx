@@ -403,11 +403,19 @@ export function OrderClient({ initialOrder }: { initialOrder: Order }) {
               </Link>
             </div>
           ) : (
-            <p className="text-sm font-semibold text-ink">
-              {isReady
-                ? "Show this token to the staff to collect"
-                : "Wait for the Ready alert, then come at the interval"}
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-3 text-left">
+              <p className="min-w-0 flex-1 text-sm font-semibold text-ink">
+                {isReady
+                  ? "Show this token to the staff to collect"
+                  : "Wait for the Ready alert, then come at the interval"}
+              </p>
+              <Link
+                href={menuHref}
+                className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-[14px] border border-line bg-surface px-4 text-sm font-semibold text-ink transition-transform hover:border-gold/50 active:scale-[0.98]"
+              >
+                + Order more
+              </Link>
+            </div>
           )}
         </div>
       </footer>

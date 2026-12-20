@@ -50,7 +50,6 @@ const PROFILE_STORAGE_KEY = "cuepop_guest_profile_v1";
 interface GuestProfile {
   name: string;
   phone: string;
-  seatNumber: string;
 }
 
 function readGuestProfile(): GuestProfile | null {
@@ -62,7 +61,6 @@ function readGuestProfile(): GuestProfile | null {
     return {
       name: typeof parsed.name === "string" ? parsed.name : "",
       phone: typeof parsed.phone === "string" ? parsed.phone : "",
-      seatNumber: typeof parsed.seatNumber === "string" ? parsed.seatNumber : "",
     };
   } catch {
     return null;
@@ -71,14 +69,10 @@ function readGuestProfile(): GuestProfile | null {
 
 function saveGuestProfile(details: Partial<CustomerDetails>) {
   try {
-    const existing = readGuestProfile() ?? { name: "", phone: "", seatNumber: "" };
+    const existing = readGuestProfile() ?? { name: "", phone: "" };
     const next: GuestProfile = {
       name: typeof details.name === "string" ? details.name : existing.name,
       phone: typeof details.phone === "string" ? details.phone : existing.phone,
-      seatNumber:
-        typeof details.seatNumber === "string"
-          ? details.seatNumber
-          : existing.seatNumber,
     };
     window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(next));
   } catch {
@@ -157,59 +151,78 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   React.useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Partial<CartState>;
-        const isExpired =
-          typeof parsed?.expiresAtMs === "number" &&
-          Date.now() > parsed.expiresAtMs;
-        if (!isExpired && parsed && typeof parsed.items === "object" && parsed.items) {
-          setState({
-            items: parsed.items,
-            comboNotes:
-              parsed.comboNotes && typeof parsed.comboNotes === "object"
-                ? parsed.comboNotes
-                : {},
-            idempotencyKey:
-              typeof parsed.idempotencyKey === "string" &&
-              parsed.idempotencyKey.length >= 8
-                ? parsed.idempotencyKey
-                : makeIdempotencyKey(),
-            customerDetails: {
-              ...DEFAULT_CUSTOMER,
-              ...(parsed.customerDetails ?? {}),
-            },
-            showKey: typeof parsed.showKey === "string" ? parsed.showKey : undefined,
-            expiresAtMs:
-              typeof parsed.expiresAtMs === "number"
-                ? parsed.expiresAtMs
-                : undefined,
-          });
-          setHydrated(true);
-          return;
-        }
-        if (isExpired) {
-          window.localStorage.removeItem(STORAGE_KEY);
-        }
-      }
-    } catch {
-      // Ignore storage read errors in restricted environments
-    }
-    const profile = readGuestProfile();
-    setState((prev) => ({
-      ...prev,
-      idempotencyKey: prev.idempotencyKey || makeIdempotencyKey(),
-      customerDetails: profile
-        ? {
-            ...DEFAULT_CUSTOMER,
-            name: profile.name,
-            phone: profile.phone,
-            seatNumber: profile.seatNumber,
+    const hydrateFromStorage = () => {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as Partial<CartState>;
+          const isExpired =
+            typeof parsed?.expiresAtMs === "number" &&
+            Date.now() > parsed.expiresAtMs;
+          if (!isExpired && parsed && typeof parsed.items === "object" && parsed.items) {
+            setState({
+              items: parsed.items,
+              comboNotes:
+                parsed.comboNotes && typeof parsed.comboNotes === "object"
+                  ? parsed.comboNotes
+                  : {},
+              idempotencyKey:
+                typeof parsed.idempotencyKey === "string" &&
+                parsed.idempotencyKey.length >= 8
+                  ? parsed.idempotencyKey
+                  : makeIdempotencyKey(),
+              customerDetails: {
+                ...DEFAULT_CUSTOMER,
+                ...(parsed.customerDetails ?? {}),
+              },
+              showKey: typeof parsed.showKey === "string" ? parsed.showKey : undefined,
+              expiresAtMs:
+                typeof parsed.expiresAtMs === "number"
+                  ? parsed.expiresAtMs
+                  : undefined,
+            });
+            setHydrated(true);
+            return;
           }
-        : prev.customerDetails,
-    }));
-    setHydrated(true);
+          if (isExpired) {
+            window.localStorage.removeItem(STORAGE_KEY);
+          }
+        }
+      } catch {
+        // Ignore storage read errors in restricted environments
+      }
+      const profile = readGuestProfile();
+      setState((prev) => ({
+        items: {},
+        comboNotes: {},
+        idempotencyKey: prev.idempotencyKey || makeIdempotencyKey(),
+        customerDetails: profile
+          ? {
+              ...DEFAULT_CUSTOMER,
+              name: profile.name,
+              phone: profile.phone,
+            }
+          : DEFAULT_CUSTOMER,
+      }));
+      setHydrated(true);
+    };
+
+    hydrateFromStorage();
+
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (e.persisted) hydrateFromStorage();
+    };
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === STORAGE_KEY || e.key === PROFILE_STORAGE_KEY) {
+        hydrateFromStorage();
+      }
+    };
+    window.addEventListener("pageshow", onPageShow);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener("pageshow", onPageShow);
+      window.removeEventListener("storage", onStorage);
+    };
   }, []);
 
   React.useEffect(() => {
@@ -251,7 +264,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
                   ...DEFAULT_CUSTOMER,
                   name: profile.name,
                   phone: profile.phone,
-                  seatNumber: profile.seatNumber,
                 }
               : DEFAULT_CUSTOMER,
             showKey,

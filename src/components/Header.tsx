@@ -41,7 +41,11 @@ export function Header({
       try {
         const saved = window.localStorage.getItem(DIM_STORAGE_KEY) === "1";
         setDimMode(saved);
-        document.documentElement.toggleAttribute("data-dim", saved);
+        if (saved) {
+          document.documentElement.setAttribute("data-dim", "true");
+        } else {
+          document.documentElement.removeAttribute("data-dim");
+        }
       } catch {
         // Ignore storage errors
       }
@@ -62,34 +66,38 @@ export function Header({
       } catch {
         // Ignore storage errors
       }
-      document.documentElement.toggleAttribute("data-dim", next);
+      if (next) {
+        document.documentElement.setAttribute("data-dim", "true");
+      } else {
+        document.documentElement.removeAttribute("data-dim");
+      }
       return next;
     });
   };
 
-  const handleBack = () => {
-    if (backHref) {
-      router.push(backHref);
-    } else {
-      router.back();
-    }
-  };
+  const backBtnClass =
+    "w-11 h-11 shrink-0 rounded-full bg-surface border border-line text-ink text-[22px] inline-flex items-center justify-center transition-transform duration-150 active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold";
 
   return (
     <header className="w-full px-4 pt-3">
       <div
         className={`glass-chrome mx-auto flex w-full ${maxWidthClass} items-center gap-3 rounded-3xl border border-white/10 p-3`}
       >
-        {showBack && (
-          <button
-            type="button"
-            onClick={handleBack}
-            aria-label="Back"
-            className="w-11 h-11 shrink-0 rounded-full bg-surface border border-line text-ink text-[22px] inline-flex items-center justify-center transition-transform duration-150 active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
-          >
-            ‹
-          </button>
-        )}
+        {showBack &&
+          (backHref ? (
+            <Link href={backHref} aria-label="Back" className={backBtnClass}>
+              ‹
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => router.back()}
+              aria-label="Back"
+              className={backBtnClass}
+            >
+              ‹
+            </button>
+          ))}
 
         {brandIcon && !showBack && (
           <Link

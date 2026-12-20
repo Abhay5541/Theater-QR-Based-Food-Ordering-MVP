@@ -125,14 +125,14 @@ body::after {
   inset: 0;
   z-index: 90;
   pointer-events: none;
-  background: rgba(0, 0, 0, 0.18);
+  background: rgba(0, 0, 0, 0.35);
   opacity: 0;
   transition: opacity 200ms ease-out;
 }
 
 html[data-dim="true"] {
-  --color-ink: #c9c9c6;
-  --color-gold: #b8cc14;
+  --color-ink: #b5b5b0;
+  --color-gold: #9fb314;
 }
 
 html[data-dim="true"] body::after {
@@ -140,7 +140,7 @@ html[data-dim="true"] body::after {
 }
 
 html[data-dim="true"] img {
-  opacity: 0.82;
+  opacity: 0.72;
   transition: opacity 200ms ease-out;
 }
 
