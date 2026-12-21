@@ -105,7 +105,7 @@ export function OrderingCountdown({
         <span>
           {secondsLeft > 0
             ? closesAtLabel
-              ? `${timeText} · closes ${closesAtLabel}`
+              ? `${timeText} | closes ${closesAtLabel}`
               : `${timeText} left`
             : "Closing now"}
         </span>

@@ -1964,6 +1964,17 @@ export async function deleteShow(
   return { ok: true };
 }
 
+export async function getStaffPin(): Promise<string> {
+  await ensureSeeded();
+  const db = getDb();
+  const [row] = await db
+    .select({ staffPin: settings.staffPin })
+    .from(settings)
+    .where(eq(settings.id, 1))
+    .limit(1);
+  return row?.staffPin ?? "1234";
+}
+
 export async function getSettings(): Promise<TheatreSettings> {
   await ensureSeeded();
   const db = getDb();
