@@ -351,26 +351,40 @@ export function MenuClient({ menu }: { menu: MenuResponse }) {
             className="space-y-2.5"
           >
             {/* Now Showing Ticket Card (Apple-style top-edge light catch + layered elevation) */}
-            <div className="relative overflow-hidden rounded-[18px] border border-line border-t-white/15 bg-surface/90 px-3.5 py-2.5 backdrop-blur-md shadow-[0_18px_40px_-16px_rgba(0,0,0,0.85)]">
+            <div className="relative overflow-hidden rounded-[18px] border border-gold/25 border-t-gold/40 bg-surface/90 px-3.5 py-2.5 backdrop-blur-md shadow-[0_18px_40px_-16px_rgba(0,0,0,0.85),inset_0_1px_0_color-mix(in_srgb,var(--color-gold)_12%,transparent)]">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -left-8 -top-8 h-28 w-44 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--color-gold)_14%,transparent)_0%,transparent_70%)]"
+              />
               <img
                 src="/images/checkin-popcorn.webp"
                 alt=""
                 aria-hidden="true"
-                className="pointer-events-none absolute right-0 top-0 h-full w-[52%] object-cover object-right opacity-50 mix-blend-screen"
+                className="pointer-events-none absolute bottom-0 right-0 h-[82%] w-[52%] object-contain object-right-bottom opacity-80 mix-blend-screen"
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-r from-surface via-surface/90 to-transparent"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-r from-surface via-surface/75 to-transparent"
               />
 
-              <div className="relative z-10 flex items-center gap-2">
+              <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[1.6px] text-gold">
                   <span
                     className="h-1.5 w-1.5 rounded-full bg-gold"
                     aria-hidden="true"
                   />
-                  Now Showing
+                  {screen.showStatus === "pre_open"
+                    ? "Starting Soon"
+                    : "Now Showing"}
                 </span>
+                <OrderingCountdown
+                  variant="pill"
+                  closesAtMs={screen.orderingClosesAtMs}
+                  closesAtLabel={screen.orderingClosesAt}
+                  fallbackMinutes={
+                    screen.orderingClosesInMinutes ?? screen.intervalInMinutes
+                  }
+                />
               </div>
 
               <h2 className="relative z-10 mt-1.5 max-w-[75%] truncate font-display text-xl font-bold leading-tight text-ink sm:text-2xl">
@@ -396,9 +410,15 @@ export function MenuClient({ menu }: { menu: MenuResponse }) {
                   <span>Screen {screen.screenNumber}</span>
                 </span>
                 {screen.showTime && (
-                  <span className="text-muted font-medium">
-                    · {screen.showTime}
-                  </span>
+                  <>
+                    <span
+                      aria-hidden="true"
+                      className="h-3 w-px bg-line"
+                    />
+                    <span className="font-medium text-muted">
+                      {screen.showTime}
+                    </span>
+                  </>
                 )}
               </div>
             </div>

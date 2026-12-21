@@ -21,6 +21,10 @@ export default function StaffLoginPage() {
   const [verifying, setVerifying] = React.useState(false);
   const verifyingRef = React.useRef(false);
 
+  React.useEffect(() => {
+    router.prefetch("/staff");
+  }, [router]);
+
   const submitPin = React.useCallback(
     async (code: string) => {
       if (verifyingRef.current || verifying || code.length !== 4) return;
@@ -38,13 +42,14 @@ export default function StaffLoginPage() {
           const data = (await res.json().catch(() => ({}))) as { error?: string };
           setError(data.error ?? "Incorrect PIN. Please try again.");
           setPin("");
+          verifyingRef.current = false;
+          setVerifying(false);
           return;
         }
-        router.push("/staff");
+        router.replace("/staff");
       } catch {
         setError("Network error. Please retry.");
         setPin("");
-      } finally {
         verifyingRef.current = false;
         setVerifying(false);
       }

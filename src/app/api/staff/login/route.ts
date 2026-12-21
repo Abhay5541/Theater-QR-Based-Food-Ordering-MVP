@@ -6,7 +6,7 @@ import {
   getCookieOptions,
   signSessionToken,
 } from "@/lib/auth";
-import { getSettings } from "@/lib/data";
+import { getStaffPin } from "@/lib/data";
 import { checkRateLimitAsync, getClientIp } from "@/lib/rate-limit";
 
 const PinSchema = z.object({
@@ -39,8 +39,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const settings = await getSettings();
-    if (!timingSafeEqualString(parsed.data.pin, settings.staffPin)) {
+    const expectedPin = await getStaffPin();
+    if (!timingSafeEqualString(parsed.data.pin, expectedPin)) {
       return NextResponse.json(
         { error: "Incorrect PIN. Please try again." },
         { status: 401 }
