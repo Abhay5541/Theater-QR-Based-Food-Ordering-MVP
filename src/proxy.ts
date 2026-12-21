@@ -1,7 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import {
   getCookieNameForRole,
+  getCookieOptions,
   SESSION_COOKIE_NAME,
+  signSessionToken,
   verifySessionToken,
   type AuthRole,
 } from "./lib/auth";
@@ -43,8 +45,16 @@ export async function proxy(request: NextRequest) {
     }
     const session = await getRoleSession(request, ["staff", "admin"]);
     if (!session) {
-      const loginUrl = new URL("/staff/login", request.url);
-      return NextResponse.redirect(loginUrl);
+      // TEMPORARY DEMO BYPASS: auto-issue a staff session cookie so /staff opens without PIN.
+      // Revert this block after the demo to restore the /staff/login redirect.
+      const token = await signSessionToken("staff", "kitchen-staff");
+      const res = NextResponse.next();
+      res.cookies.set(
+        getCookieNameForRole("staff"),
+        token,
+        getCookieOptions("staff")
+      );
+      return res;
     }
     return NextResponse.next();
   }
