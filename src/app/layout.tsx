@@ -18,9 +18,32 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Theatre Snacks — QR Interval Ordering",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_APP_URL || "https://cuepop.in"
+  ),
+  title: "CUEPOP — QR Interval Snack Ordering",
   description:
     "Scan, order snacks from your seat, pay with UPI, and collect pre-packed at the interval.",
+  openGraph: {
+    title: "CUEPOP — QR Interval Snack Ordering",
+    description:
+      "Scan, order snacks from your seat, pay with UPI, and collect pre-packed at the interval.",
+    type: "website",
+    siteName: "CUEPOP",
+    images: [
+      {
+        url: "/images/cp-logo.webp",
+        alt: "CUEPOP — Smart Theatre F&B Ordering",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary",
+    title: "CUEPOP — QR Interval Snack Ordering",
+    description:
+      "Scan, order snacks from your seat, pay with UPI, and collect pre-packed at the interval.",
+    images: ["/images/cp-logo.webp"],
+  },
 };
 
 export default function RootLayout({

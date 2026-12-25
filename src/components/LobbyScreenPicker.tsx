@@ -93,8 +93,16 @@ export function LobbyScreenPicker({
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={
                       prefersReducedMotion
-                        ? { opacity: 0 }
-                        : { opacity: 0, y: 28, scale: 0.98 }
+                        ? { opacity: 0, transition: { duration: 0.01 } }
+                        : {
+                            opacity: 0,
+                            y: 28,
+                            scale: 0.98,
+                            transition: {
+                              duration: 0.18,
+                              ease: [0.32, 0, 0.67, 0],
+                            },
+                          }
                     }
                     transition={sheetSpring}
                     drag={prefersReducedMotion ? false : "y"}
