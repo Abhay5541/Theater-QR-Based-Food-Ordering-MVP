@@ -92,7 +92,10 @@ function buildShowSession(screen: ScreenInfo): {
   expiresAtMs: number;
 } {
   const now = new Date();
-  const ymd = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  // Shift back 4 hours so late-night shows crossing midnight (e.g. 11 PM – 1:30 AM)
+  // keep the same theatre business-day key until after the show ends.
+  const showDay = new Date(now.getTime() - 4 * 3_600_000);
+  const ymd = `${showDay.getFullYear()}-${String(showDay.getMonth() + 1).padStart(2, "0")}-${String(showDay.getDate()).padStart(2, "0")}`;
   const showKey = `${ymd}::${screen.theatreSlug}::s${screen.screenNumber}::${screen.activeShowId ?? ""}::${screen.showTime}::${screen.movieName}`;
   const remainingMinutes =
     screen.intervalInMinutes > 0 ? screen.intervalInMinutes + 120 : 240;
